@@ -30,11 +30,40 @@ describe("Static build output", () => {
       "blog/tag/tutorial/index.html",
       "blog/tag/agents/index.html",
       "blog/tag/developers/index.html",
+      "404.html",
     ];
 
     for (const page of pages) {
       expect(existsSync(join(dist, page)), `${page} should exist`).toBe(true);
     }
+  });
+
+  describe("404 page", () => {
+    it("says the page wasn't found and links home", () => {
+      const html = readPage("404.html");
+      expect(html).toContain("<title>Page not found | Hey Bible</title>");
+      expect(html).toMatch(/<h1[^>]*>Page not found<\/h1>/);
+      expect(html).toMatch(/<a href="\/"[^>]*class="login-button[^"]*"[^>]*>Home<\/a>/);
+      expect(html).toMatch(/<a href="\/blog"[^>]*class="login-button[^"]*"[^>]*>Blog<\/a>/);
+      expect(html).toContain('data-sticker="sheep"');
+    });
+
+    it("is kept out of search results", () => {
+      expect(readPage("404.html")).toMatch(/<meta name="robots" content="noindex/);
+    });
+
+    it("names no canonical URL, since it is served at every unknown path", () => {
+      const html = readPage("404.html");
+      expect(html).not.toContain('rel="canonical"');
+      expect(html).not.toContain('property="og:url"');
+    });
+  });
+
+  describe("Wrangler config", () => {
+    it("serves the 404 page for unknown paths", () => {
+      const config = readFileSync(join(import.meta.dirname, "..", "wrangler.jsonc"), "utf-8");
+      expect(config).toMatch(/"not_found_handling":\s*"404-page"/);
+    });
   });
 
   describe("CharityBanner", () => {
