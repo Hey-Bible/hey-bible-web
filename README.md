@@ -41,6 +41,13 @@ this repository, in the Storybook Sticker look the app uses.
   in `brand/store/`. They are uploaded in App Store Connect and are not part
   of the published site. `npm run brand:video -- app-store` renders just
   those two loops.
+- For the Google Play listing, `brand/store/play-icon.html` draws the 512×512
+  app icon (the same drawing as the app's own icon) and
+  `brand/store/feature-graphic.html` the 1024×500 feature graphic, both into
+  `brand/store/play/`. The store screenshots, from `brand/store/screenshot.html`,
+  are in `brand/store/screenshots/`: iPhone, iPad, Play phone and Play 10-inch
+  tablet (`play-tablet`, 1440×2560). `node scripts/brand/render.mjs store/play/`
+  or `node scripts/brand/render.mjs play-tablet` renders just those.
 - `npm run brand` renders them. It writes the share image, favicons and logo
   into `public/img/`, and the social graphics into `brand/social/png/`, which
   is not part of the published site.

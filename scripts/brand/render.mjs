@@ -46,6 +46,8 @@ export const storeSizes = [
   ['iphone-6.9', 'phone', 1320, 2868],
   ['ipad-13', 'tablet', 2064, 2752],
   ['play-phone', 'android', 1080, 1920],
+  // Google Play's 10-inch tablet screenshots: 9:16, each side 1,080 to 7,680
+  ['play-tablet', 'tablet', 1440, 2560],
 ];
 
 const storeJobs = storeSizes.flatMap(([folder, device, width, height]) =>
@@ -93,6 +95,9 @@ export const jobs = [
   // App Store creative assets: the first frame of each loop, for the poster
   ['brand/store/hero.html', 3840, 1646, 'brand/store/app-store-header-3840x1646.png'],
   ['brand/store/hero.html', 3840, 2560, 'brand/store/app-store-search-3840x2560.png'],
+  // Google Play store listing: the app icon and the feature graphic
+  ['brand/store/play-icon.html', 512, 512, 'brand/store/play/icon-512.png'],
+  ['brand/store/feature-graphic.html', 1024, 500, 'brand/store/play/feature-graphic-1024x500.png'],
   ['brand/blog-sticker-look-hero.html', 1600, 900, 'public/img/blog/a-new-look-hero.png'],
   // The same hero for the post in dark mode
   ['brand/blog-sticker-look-hero.html?night', 1600, 900, 'public/img/blog/a-new-look-hero-dark.png'],

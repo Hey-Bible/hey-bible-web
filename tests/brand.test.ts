@@ -254,6 +254,7 @@ describe("Brand images", () => {
       "brand/social/x-header.html",
       "brand/social/facebook-cover.html",
       "brand/social/post.html",
+      "brand/store/feature-graphic.html",
     ];
     for (const file of pages) {
       const page = readFileSync(join(root, file), "utf-8");
@@ -282,10 +283,19 @@ describe("Brand images", () => {
         "iphone-6.9": [1320, 2868],
         "ipad-13": [2064, 2752],
         "play-phone": [1080, 1920],
+        "play-tablet": [1440, 2560],
       });
       // Google Play turns away a picture more than twice as tall as it is wide
       const [, , width, height] = sizes.find(([folder]) => folder === "play-phone")!;
       expect(height / width).toBeLessThanOrEqual(2);
+      // Its 10-inch tablet pictures are 9:16, each side 1,080 to 7,680 pixels
+      const [, device, tabletWidth, tabletHeight] = sizes.find(([folder]) => folder === "play-tablet")!;
+      expect(device).toBe("tablet");
+      expect(tabletWidth * 16).toBe(tabletHeight * 9);
+      for (const side of [tabletWidth, tabletHeight]) {
+        expect(side).toBeGreaterThanOrEqual(1080);
+        expect(side).toBeLessThanOrEqual(7680);
+      }
       // Google Play takes eight screenshots at most, the App Store ten
       expect(frames.length).toBeGreaterThanOrEqual(3);
       expect(frames.length).toBeLessThanOrEqual(8);
@@ -300,6 +310,23 @@ describe("Brand images", () => {
           expect(pngSize(join(root, output)), output).toEqual([width, height]);
         });
       }
+    });
+
+    it("renders the Google Play tablet set as the same eight screens as the other sets, each under 8 MB", () => {
+      const folder = join(root, "brand/store/screenshots/play-tablet");
+      const names = (dir: string) => readdirSync(dir).filter((name) => name.endsWith(".png")).sort();
+      expect(names(folder)).toHaveLength(8);
+      expect(names(folder)).toEqual(names(join(root, "brand/store/screenshots/play-phone")));
+      expect(names(folder)).toEqual(names(join(root, "brand/store/screenshots/ipad-13")));
+      for (const name of names(folder)) {
+        const path = join(folder, name);
+        expect(pngSize(path), name).toEqual([1440, 2560]);
+        expect(statSync(path).size, name).toBeLessThan(8 * 1024 * 1024);
+      }
+      // The iPad captures are 3:4, so the page lays the tablet out afresh for a 9:16 picture
+      const page = readFileSync(join(root, "brand/store/screenshot.html"), "utf-8");
+      expect(page).toMatch(/classList\.toggle\('tall', shot\.startsWith\('tablet\/'\) && innerHeight \/ innerWidth > 1\.5\)/);
+      expect(page).toMatch(/\.tablet\.tall \.device \{/);
     });
 
     it("has a picture of the app for every frame, taken at each device's own size", () => {
@@ -434,8 +461,54 @@ describe("Brand images", () => {
     expect(post).toMatch(/^updatedDate: \d{4}-\d{2}-\d{2}$/m);
   });
 
+  describe("Google Play listing", () => {
+    const all = jobs as [string, number, number, string][];
+
+    /** The colour type in a PNG's header: 2 is RGB, 6 is RGB with alpha. */
+    const colourType = (path: string) => readFileSync(path)[25];
+
+    it("has a 512×512 app icon: an opaque 32-bit PNG under 1 MB, full square", () => {
+      const output = "brand/store/play/icon-512.png";
+      const job = all.find(([, , , out]) => out === output);
+      expect(job?.[0]).toBe("brand/store/play-icon.html");
+      const path = join(root, output);
+      expect(pngSize(path)).toEqual([512, 512]);
+      expect(statSync(path).size).toBeLessThan(1024 * 1024);
+      // No transparency: Google Play rounds the corners itself
+      expect(colourType(path)).toBe(2);
+    });
+
+    it("draws the icon the app ships: the brown mark on cream, the grid 640 of 1024 across", () => {
+      const page = readFileSync(join(root, "brand/store/play-icon.html"), "utf-8");
+      expect(page).toContain('data-art="mark"');
+      expect(page).toContain("height: calc(100vw * 640 / 1024 * 19 / 24)");
+      expect(page).toContain("width: calc(100vw * 640 / 1024 * 16 / 24)");
+      // The same colours and grid as the site's favicons and the app's make-icons.sh
+      const icons = readFileSync(join(root, "scripts/brand/make-icons.sh"), "utf-8");
+      expect(icons).toContain("CREAM='#F3E8D6'; INK='#43302A'");
+      expect(icons).toContain('tinted 1024 1024 640 "$INK"');
+      const css = readFileSync(join(root, "brand/brand.css"), "utf-8");
+      expect(css).toMatch(/--page: #f3e8d6;/);
+      expect(css).toMatch(/--ink: #43302a;/);
+    });
+
+    it("has a 1024×500 feature graphic with no alpha, and the logo and line on the left", () => {
+      const output = "brand/store/play/feature-graphic-1024x500.png";
+      const job = all.find(([, , , out]) => out === output);
+      expect(job?.[0]).toBe("brand/store/feature-graphic.html");
+      const path = join(root, output);
+      expect(pngSize(path)).toEqual([1024, 500]);
+      expect(colourType(path)).toBe(2);
+      expect(statSync(path).size).toBeLessThan(1024 * 1024);
+      const page = readFileSync(join(root, "brand/store/feature-graphic.html"), "utf-8");
+      expect(page).toContain('class="lockup"');
+      expect(page).toContain('<p class="tagline">Your AI-powered Bible companion</p>');
+      expect(page).toMatch(/\.words \{[^}]*left: 64px;/);
+    });
+  });
+
   it("labels every verse as World English Bible, which is free to set in a picture", () => {
-    const sources = ["brand/store/hero.html", "brand/social/post.html", "scripts/brand/render.mjs"];
+    const sources = ["brand/store/hero.html", "brand/store/feature-graphic.html", "brand/social/post.html", "scripts/brand/render.mjs"];
     let labels = 0;
     for (const file of sources) {
       const text = readFileSync(join(root, file), "utf-8");

@@ -1,0 +1,96 @@
+<!doctype html>
+<!--
+  Google Play feature graphic, 1024×500: the banner at the top of the store
+  listing, in the same sticker look as the App Store header (hero.html).
+
+  Google Play shows it small, and puts a play button over the middle when the
+  listing has a video, so the logo and the line sit large on the left, and the
+  middle and the edges hold only art that can be covered or cropped.
+
+  The verse is from the World English Bible, which is in the public domain.
+
+  Render with `node scripts/brand/render.mjs store/play/`.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hey Bible Google Play feature graphic</title>
+    <link rel="stylesheet" href="../brand.css" />
+    <style>
+      .canvas {
+        width: 1024px;
+        height: 500px;
+      }
+      .words {
+        position: absolute;
+        left: 64px;
+        top: 50%;
+        translate: 0 -50%;
+      }
+      .lockup { --logo: 92px; }
+      .tagline {
+        margin: 26px 0 0;
+        font-size: 31px;
+        line-height: 1.25;
+        color: var(--soft-ink);
+        white-space: nowrap;
+      }
+      .meadow { position: absolute; --cut: 6px; width: 310px; right: 46px; top: 92px; rotate: 3deg; }
+      .loose { position: absolute; translate: -50% -50%; --cut: 4px; }
+      .plate {
+        box-sizing: border-box;
+        padding: 14px 18px;
+        background: var(--card);
+        border: 4px solid var(--edge);
+        border-radius: 16px;
+        box-shadow: 0 7px 14px var(--shadow);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        text-align: center;
+      }
+      .ref {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--terracotta);
+      }
+      .text { font-size: 16px; line-height: 1.3; text-wrap: balance; }
+      .decor { width: 130px; }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <span class="decor" data-art="sprig-sage" style="right: -26px; top: -34px; transform: rotate(204deg)"></span>
+      <span class="decor" data-art="sprig-rose" style="left: -30px; bottom: -26px; transform: rotate(-24deg)"></span>
+      <span class="decor" data-art="sprig-rose" style="left: 560px; top: -56px; width: 110px; transform: rotate(160deg)"></span>
+
+      <span class="meadow sticker" data-art="meadow"></span>
+
+      <div class="loose plate" style="left: 820px; top: 418px; width: 250px; rotate: -3deg">
+        <span class="ref">Psalm 23:1 · WEB</span>
+        <span class="text">Yahweh is my shepherd: I shall lack nothing.</span>
+      </div>
+
+      <span class="loose sticker" data-art="dove" style="left: 650px; top: 120px; width: 92px; rotate: -6deg"></span>
+      <span class="loose sticker" data-art="bible" style="left: 625px; top: 390px; width: 92px; rotate: 6deg"></span>
+      <span class="loose sticker" data-art="heart" style="left: 986px; top: 300px; width: 44px; rotate: 10deg"></span>
+
+      <!-- Thin scatter of sprigs and stars in the gaps -->
+      <span class="bit" data-art="sprig-sage" style="left: 300px; top: 448px; width: 46px; rotate: 70deg"></span>
+      <span class="bit" data-art="sprig-sage" style="left: 470px; top: 52px; width: 44px; rotate: -60deg"></span>
+      <span class="bit" data-art="star" style="left: 72px; top: 70px; width: 26px"></span>
+      <span class="bit" data-art="star" style="left: 380px; top: 78px; width: 22px; color: var(--rose)"></span>
+      <span class="bit" data-art="star" style="left: 540px; top: 455px; width: 24px; color: var(--sage)"></span>
+      <span class="bit" data-art="star" style="left: 730px; top: 250px; width: 22px"></span>
+      <span class="bit" data-art="star" style="left: 975px; top: 140px; width: 20px; color: var(--rose)"></span>
+
+      <div class="words">
+        <div class="lockup"><span data-art="mark"></span><span class="wordmark">Hey Bible</span></div>
+        <p class="tagline">Your AI-powered Bible companion</p>
+      </div>
+    </div>
+    <script src="../art.js"></script>
+  </body>
+</html>
