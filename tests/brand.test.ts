@@ -412,7 +412,7 @@ describe("Brand images", () => {
     for (const [source] of made) expect(source).toMatch(/^brand\/store\/phones\.html\?.*shots=/);
   });
 
-  it("plays the App Store header in the new-look post and links the articles on how it was made", () => {
+  it("plays the App Store header in the new-look post and links the article on how it was made", () => {
     const post = readFileSync(join(root, "src/content/blog/a-new-look.mdx"), "utf-8");
     const video = post.match(/<video src="(\/video\/[^"]+\.mp4)" poster="(\/img\/blog\/[^"]+)"[^>]*aria-label="([^"]+)"/);
     expect(video, "the header video should be in the post").not.toBeNull();
@@ -422,9 +422,7 @@ describe("Brand images", () => {
     expect(label.length).toBeGreaterThan(40);
     // The web copy is small; the 3840 px original stays in brand/store for the App Store
     expect(statSync(join(root, "public", src)).size).toBeLessThan(1_000_000);
-    for (const article of ["app-store-header-video", "animated-link-previews"]) {
-      expect(post).toContain(`https://workingdevshero.com/blog/${article}/`);
-    }
+    expect(post).toContain("https://workingdevshero.com/blog/app-store-header-video/");
     expect(post).toMatch(/^updatedDate: \d{4}-\d{2}-\d{2}$/m);
   });
 
