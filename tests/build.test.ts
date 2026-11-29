@@ -42,13 +42,20 @@ describe("Static build output", () => {
     it("says the page wasn't found and links home", () => {
       const html = readPage("404.html");
       expect(html).toContain("<title>Page not found | Hey Bible</title>");
-      expect(html).toContain("Page not found");
-      expect(html).toContain('href="/"');
+      expect(html).toMatch(/<h1[^>]*>Page not found<\/h1>/);
+      expect(html).toMatch(/<a href="\/"[^>]*class="login-button[^"]*"[^>]*>Home<\/a>/);
+      expect(html).toMatch(/<a href="\/blog"[^>]*class="login-button[^"]*"[^>]*>Blog<\/a>/);
       expect(html).toContain('data-sticker="sheep"');
     });
 
     it("is kept out of search results", () => {
       expect(readPage("404.html")).toMatch(/<meta name="robots" content="noindex/);
+    });
+
+    it("names no canonical URL, since it is served at every unknown path", () => {
+      const html = readPage("404.html");
+      expect(html).not.toContain('rel="canonical"');
+      expect(html).not.toContain('property="og:url"');
     });
   });
 

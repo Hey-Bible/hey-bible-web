@@ -46,7 +46,9 @@ const isHomepage = Astro.url.pathname === '/';
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalURL} />
+    {/* A noindex page names no canonical URL: the 404 page is served at every
+        unknown path, and its own path (/404) is not a route. */}
+    {!noindex && <link rel="canonical" href={canonicalURL} />}
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -77,7 +79,7 @@ const isHomepage = Astro.url.pathname === '/';
     {videoURL && <meta property="og:video:type" content="video/mp4" />}
     {videoSize && <meta property="og:video:width" content={videoSize.width} />}
     {videoSize && <meta property="og:video:height" content={videoSize.height} />}
-    <meta property="og:url" content={canonicalURL} />
+    {!noindex && <meta property="og:url" content={canonicalURL} />}
     <meta property="og:site_name" content="Hey Bible" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@heybibleapp" />
