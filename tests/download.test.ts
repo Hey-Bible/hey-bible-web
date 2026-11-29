@@ -91,6 +91,8 @@ describe("/download page (build output)", () => {
     // Redirecting before `load` cancels the CSS and images, leaving the tab
     // the store app opened from unstyled.
     expect(js).toMatch(/addEventListener\(\s*["']load["']/);
+    // ...but a stalled request (Google Fonts) must not hold the redirect forever.
+    expect(js).toMatch(/setTimeout\(\s*\w+\s*,\s*2e3|setTimeout\(\s*\w+\s*,\s*2000/);
   });
 
   it("is linked from the footer", () => {

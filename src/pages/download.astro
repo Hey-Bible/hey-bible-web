@@ -44,11 +44,21 @@ import { WEB_APP_URL } from '../lib/stores';
   if (store && !params.has('stay')) {
     document.querySelector<HTMLElement>('[data-redirect-note]')?.removeAttribute('hidden');
     // replace() keeps this page out of history, so Back returns to the post.
-    const go = () => location.replace(store === 'ios' ? APP_STORE_URL : PLAY_STORE_URL);
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      location.replace(store === 'ios' ? APP_STORE_URL : PLAY_STORE_URL);
+    };
     // Wait for `load`. Navigating away cancels the stylesheet and badge images
     // still in flight, and when the store app catches the link the tab stays
     // here, so on a slow connection it was left unstyled with broken badges.
+    // `load` also waits on Google Fonts, so cap the wait: a stalled request
+    // must not hold up the redirect, which is the point of this page.
     if (document.readyState === 'complete') go();
-    else addEventListener('load', go, { once: true });
+    else {
+      setTimeout(go, 2000);
+      addEventListener('load', go, { once: true });
+    }
   }
 </script>
