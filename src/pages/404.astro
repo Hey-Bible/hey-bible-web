@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sticker from '../components/Sticker.astro';
+---
+
+<BaseLayout
+  title="Page not found | Hey Bible"
+  description="This page may have moved, or the link may be wrong."
+  noindex
+>
+  <div class="flex justify-center px-4 pt-16 pb-16">
+    <div class="not-found-card sticker-card relative w-full max-w-[440px] px-6 pt-14 pb-8 text-center">
+      <Sticker name="sheep" size={96} tilt={-6} class="not-found-sticker" />
+      <h1 class="mb-3">Page not found</h1>
+      <p class="mb-6">This page may have moved, or the link may be wrong.</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="/" class="login-button">Home</a>
+        <a href="/blog" class="login-button">Blog</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found-card :global(.not-found-sticker) {
+    position: absolute;
+    top: -48px;
+    left: 50%;
+    margin-left: -48px;
+  }
+</style>
