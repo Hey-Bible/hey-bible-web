@@ -44,6 +44,11 @@ import { WEB_APP_URL } from '../lib/stores';
   if (store && !params.has('stay')) {
     document.querySelector<HTMLElement>('[data-redirect-note]')?.removeAttribute('hidden');
     // replace() keeps this page out of history, so Back returns to the post.
-    location.replace(store === 'ios' ? APP_STORE_URL : PLAY_STORE_URL);
+    const go = () => location.replace(store === 'ios' ? APP_STORE_URL : PLAY_STORE_URL);
+    // Wait for `load`. Navigating away cancels the stylesheet and badge images
+    // still in flight, and when the store app catches the link the tab stays
+    // here, so on a slow connection it was left unstyled with broken badges.
+    if (document.readyState === 'complete') go();
+    else addEventListener('load', go, { once: true });
   }
 </script>

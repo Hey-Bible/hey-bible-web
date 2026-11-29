@@ -88,6 +88,9 @@ describe("/download page (build output)", () => {
     expect(js, "a script that redirects to the stores").toBeDefined();
     expect(js).toContain(PLAY_STORE_URL);
     expect(js).toContain("stay");
+    // Redirecting before `load` cancels the CSS and images, leaving the tab
+    // the store app opened from unstyled.
+    expect(js).toMatch(/addEventListener\(\s*["']load["']/);
   });
 
   it("is linked from the footer", () => {
