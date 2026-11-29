@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import FormattedDate from '../components/FormattedDate.astro';
+import PostMedia from '../components/PostMedia.astro';
 
 interface Props {
   title: string;
@@ -10,29 +11,26 @@ interface Props {
   author: string;
   heroImage?: string;
   heroImageDark?: string;
+  heroVideo?: string;
+  heroVideoDark?: string;
   tags: string[];
 }
 
-const { title, description, pubDate, updatedDate, author, heroImage, heroImageDark, tags } = Astro.props;
+const { title, description, pubDate, updatedDate, author, heroImage, heroImageDark, heroVideo, heroVideoDark, tags } = Astro.props;
 ---
 
-<BaseLayout title={`${title} | Hey Bible Blog`} description={description} image={heroImage}>
+<BaseLayout title={`${title} | Hey Bible Blog`} description={description} image={heroImage} video={heroVideo}>
   <article class="max-w-3xl mx-auto px-4 py-12">
     <div class="sticker-card overflow-hidden">
       <div class="p-6 md:p-10">
         {heroImage && (
-          <img
-            src={heroImage}
+          <PostMedia
+            image={heroImage}
+            imageDark={heroImageDark}
+            video={heroVideo}
+            videoDark={heroVideoDark}
             alt={title}
-            class:list={["w-full rounded-2xl mb-8", heroImageDark && "only-light"]}
-            style="box-shadow: var(--sticker-shadow-sm);"
-          />
-        )}
-        {heroImage && heroImageDark && (
-          <img
-            src={heroImageDark}
-            alt={title}
-            class="w-full rounded-2xl mb-8 only-dark"
+            class="w-full rounded-2xl mb-8"
             style="box-shadow: var(--sticker-shadow-sm);"
           />
         )}

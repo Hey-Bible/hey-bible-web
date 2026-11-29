@@ -1,0 +1,63 @@
+---
+/**
+ * A post's hero, in its header or on its card: the picture, or the looping
+ * heroVideo when the post has one. A post with a dark-mode picture gets one
+ * piece of media for each colour mode (.only-light and .only-dark). By night
+ * it plays heroVideoDark, or shows heroImageDark when there is no night video,
+ * because the day video would be the wrong colours.
+ *
+ * Each video starts on its picture (its first frame) and plays muted, only
+ * while it is visible, and never for reduced motion; see src/lib/hero-video.ts.
+ */
+interface Props {
+  image: string;
+  imageDark?: string;
+  video?: string;
+  videoDark?: string;
+  alt: string;
+  class?: string;
+  style?: string;
+}
+
+const { image, imageDark, video, videoDark, alt, class: className, style } = Astro.props;
+
+const media = [
+  { image, video, mode: imageDark ? 'only-light' : undefined },
+  ...(imageDark ? [{ image: imageDark, video: videoDark, mode: 'only-dark' }] : []),
+];
+---
+
+{media.map(({ image, video, mode }) =>
+  video ? (
+    <video
+      data-post-video
+      src={video}
+      poster={image}
+      muted
+      loop
+      playsinline
+      preload="none"
+      aria-label={alt}
+      class:list={[className, mode]}
+      style={style}
+    ></video>
+  ) : (
+    <img src={image} alt={alt} class:list={[className, mode]} style={style} />
+  ),
+)}
+
+<script>
+  import { syncHeroVideos } from '../lib/hero-video';
+
+  const videos = document.querySelectorAll<HTMLVideoElement>('video[data-post-video]');
+  if (videos.length) {
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => syncHeroVideos(videos, reduceMotion.matches);
+
+    sync();
+    reduceMotion.addEventListener('change', sync);
+    // The theme toggle swaps which of the day and night videos is shown.
+    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    addEventListener('resize', sync);
+  }
+</script>

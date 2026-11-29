@@ -2,12 +2,16 @@
 <!-- Hero image for the blog post about the new look: 1600×900.
      Rendered to public/img/blog/a-new-look-hero.png by `npm run brand`.
      Add ?night for the picture the post shows in dark mode
-     (a-new-look-hero-dark.png): the night sheet, with the meadow by night. -->
+     (a-new-look-hero-dark.png): the night sheet, with the meadow by night.
+     `npm run brand:video` renders the same pictures in motion, as
+     public/video/a-new-look-hero.mp4 and a-new-look-hero-dark.mp4.
+     Open this file with ?play (or ?night&play) to watch the motion. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>A new look for Hey Bible</title>
     <link rel="stylesheet" href="brand.css" />
+    <link rel="stylesheet" href="motion.css" />
     <style>
       .canvas {
         width: 1600px;
@@ -23,6 +27,27 @@
       .lockup { --logo: 104px; }
       .tagline { margin: 0; font-size: 46px; color: var(--soft-ink); }
       .words { display: flex; flex-direction: column; align-items: center; gap: 30px; }
+      /* Each sticker rocks a little from its resting tilt, as if stuck on by
+         hand. Every keyframe at 0% and 100% is that resting tilt, so the
+         still and the first frame of the video are the same picture. */
+      .m-rock-sun { transform: rotate(-8deg); animation-name: m-rock-sun; }
+      @keyframes m-rock-sun {
+        0%, 50%, 100% { transform: rotate(-8deg) translateY(0); }
+        25% { transform: rotate(-10deg) translateY(-6px); }
+        75% { transform: rotate(-6.2deg) translateY(4px); }
+      }
+      .m-rock-scene { transform: rotate(2deg); animation-name: m-rock-scene; }
+      @keyframes m-rock-scene {
+        0%, 100% { transform: rotate(2deg) translateY(0); }
+        35% { transform: rotate(3.2deg) translateY(-7px); }
+        70% { transform: rotate(0.9deg) translateY(4px); }
+      }
+      .m-rock-moon { transform: rotate(8deg); animation-name: m-rock-moon; }
+      @keyframes m-rock-moon {
+        0%, 50%, 100% { transform: rotate(8deg) translateY(0); }
+        25% { transform: rotate(10.4deg) translateY(5px); }
+        75% { transform: rotate(6deg) translateY(-6px); }
+      }
     </style>
   </head>
   <body>
@@ -32,17 +57,23 @@
       <span class="bit" data-art="sprig-sage" style="left: 262px; top: 424px; width: 78px; rotate: 30deg"></span>
       <span class="bit" data-art="sprig-rose" style="left: 1346px; top: 640px; width: 78px; rotate: -30deg"></span>
       <span class="bit" data-art="sprig-sage" style="left: 470px; top: 806px; width: 70px; rotate: 80deg"></span>
-      <span class="bit" data-art="star" style="left: 182px; top: 182px; width: 40px"></span>
-      <span class="bit" data-art="star" style="left: 806px; top: 88px; width: 30px; color: var(--rose)"></span>
-      <span class="bit" data-art="star" style="left: 1128px; top: 122px; width: 28px; color: var(--sage)"></span>
-      <span class="bit" data-art="star" style="left: 1452px; top: 332px; width: 34px; color: var(--sage)"></span>
-      <span class="bit" data-art="star" style="left: 330px; top: 662px; width: 32px; color: var(--rose)"></span>
-      <span class="bit" data-art="star" style="left: 1284px; top: 806px; width: 38px"></span>
-      <span class="bit" data-art="star" style="left: 1506px; top: 524px; width: 28px"></span>
+      <!-- The stars in the still pulse in the video -->
+      <span class="bit m-glint" data-art="star" style="left: 182px; top: 182px; width: 40px"></span>
+      <span class="bit m-glint b" data-art="star" style="left: 806px; top: 88px; width: 30px; color: var(--rose)"></span>
+      <span class="bit m-glint c" data-art="star" style="left: 1128px; top: 122px; width: 28px; color: var(--sage)"></span>
+      <span class="bit m-glint b" data-art="star" style="left: 1452px; top: 332px; width: 34px; color: var(--sage)"></span>
+      <span class="bit m-glint c" data-art="star" style="left: 330px; top: 662px; width: 32px; color: var(--rose)"></span>
+      <span class="bit m-glint" data-art="star" style="left: 1284px; top: 806px; width: 38px"></span>
+      <span class="bit m-glint b" data-art="star" style="left: 1506px; top: 524px; width: 28px"></span>
+      <!-- Stars that are not in the still: each shows for a moment in the video -->
+      <span class="bit m-twinkle" data-art="star" style="left: 96px; top: 330px; width: 34px"></span>
+      <span class="bit m-twinkle b" data-art="star" style="left: 1520px; top: 176px; width: 30px; color: var(--rose)"></span>
+      <span class="bit m-twinkle c" data-art="star" style="left: 560px; top: 72px; width: 28px; color: var(--sage)"></span>
+      <span class="bit m-twinkle d" data-art="star" style="left: 1090px; top: 836px; width: 32px"></span>
       <div class="row">
-        <span class="sticker" data-art="sun" style="width: 190px; transform: rotate(-8deg)"></span>
-        <span class="sticker" id="scene" data-art="meadow" style="width: 440px; transform: rotate(2deg)"></span>
-        <span class="sticker" data-art="moon" style="width: 180px; transform: rotate(8deg)"></span>
+        <span class="sticker m-rock-sun" data-art="sun" style="width: 190px"></span>
+        <span class="sticker m-rock-scene" id="scene" data-art="meadow" style="width: 440px"></span>
+        <span class="sticker m-rock-moon" data-art="moon" style="width: 180px"></span>
       </div>
       <div class="words">
         <div class="lockup"><span data-art="mark"></span><span class="wordmark">Hey Bible</span></div>
@@ -50,6 +81,7 @@
       </div>
     </div>
     <script>
+      if (new URLSearchParams(location.search).has('play')) document.documentElement.classList.add('play');
       if (new URLSearchParams(location.search).has('night')) {
         document.getElementById('canvas').classList.add('night');
         document.getElementById('scene').dataset.art = 'meadow-night';

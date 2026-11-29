@@ -361,3 +361,70 @@ test.describe("Storybook Sticker theme", () => {
     expect(await colours()).toEqual(["#F3E8D6", "#F3E8D6"]);
   });
 });
+
+test.describe("Blog hero video", () => {
+  // The test browser may not decode H.264, so record which videos the page
+  // asks to play rather than waiting for frames.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const played: string[] = [];
+      Object.assign(window, { played });
+      HTMLMediaElement.prototype.play = function () {
+        played.push(this.getAttribute("src") ?? "");
+        Object.defineProperty(this, "paused", { configurable: true, value: false });
+        return Promise.resolve();
+      };
+      HTMLMediaElement.prototype.pause = function () {
+        Object.defineProperty(this, "paused", { configurable: true, value: true });
+      };
+    });
+  });
+  const played = (page: import("@playwright/test").Page) =>
+    page.evaluate(() => (window as unknown as { played: string[] }).played);
+  const day = "/video/a-new-look-hero.mp4";
+  const night = "/video/a-new-look-hero-dark.mp4";
+
+  test("plays the day loop, muted, in the new-look post's header by day", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+    await page.goto("/blog/a-new-look");
+    const video = page.locator(`article video[src="${day}"]`);
+    await expect(video).toBeVisible();
+    await expect(video).toHaveAttribute("poster", "/img/blog/a-new-look-hero.png");
+    expect(await video.evaluate((v: HTMLVideoElement) => v.muted)).toBe(true);
+    expect(await played(page)).toEqual([day]);
+    await expect(page.locator(`article video[src="${night}"]`)).toBeHidden();
+  });
+
+  test("plays the night loop in dark mode, and swaps loops when the theme changes", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+    await page.addInitScript(() => {
+      if (!localStorage.getItem("theme")) localStorage.setItem("theme", "dark");
+    });
+    await page.goto("/blog/a-new-look");
+    await expect(page.locator(`article video[src="${night}"]`)).toBeVisible();
+    expect(await played(page)).toEqual([night]);
+
+    // dark -> system, which follows the light OS setting here
+    await page.click("#theme-toggle");
+    await expect(page.locator(`article video[src="${day}"]`)).toBeVisible();
+    await expect.poll(() => played(page)).toEqual([night, day]);
+    expect(await page.locator(`article video[src="${night}"]`).evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  });
+
+  test("keeps the still for people who ask for reduced motion", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+    await page.goto("/blog/a-new-look");
+    const video = page.locator(`article video[src="${day}"]`);
+    await expect(video).toBeVisible();
+    await expect(video).toHaveAttribute("poster", "/img/blog/a-new-look-hero.png");
+    expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    expect(await played(page)).toEqual([]);
+  });
+
+  test("plays the loop on the post's card on the blog index", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+    await page.goto("/blog");
+    await expect(page.locator(`a[href="/blog/a-new-look"] video[src="${day}"]`)).toBeVisible();
+    expect(await played(page)).toEqual([day]);
+  });
+});
