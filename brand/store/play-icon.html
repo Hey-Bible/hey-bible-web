@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  Google Play app icon, 512×512: the app's own icon, drawn at this size rather
+  than scaled down from a bigger picture.
+
+  It is the same drawing as hey-bible-app's resources/icon-only.png (made by
+  that repository's scripts/theme/make-icons.sh): the brown book-and-cross mark
+  on a cream square, the mark's 24-unit grid 640 of 1024 pixels across, so 320
+  of 512 here. Google Play rounds the corners itself, so the square is full
+  and opaque, and the mark sits well inside the part that is never cut away.
+
+  Render with `node scripts/brand/render.mjs store/play/`.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hey Bible Google Play icon</title>
+    <link rel="stylesheet" href="../brand.css" />
+    <style>
+      .canvas {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      /* The grid is 24 units square and the book 16 by 19 of it */
+      .icon-mark {
+        height: calc(100vw * 640 / 1024 * 19 / 24);
+        width: calc(100vw * 640 / 1024 * 16 / 24);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <span class="icon-mark" data-art="mark"></span>
+    </div>
+    <script src="../art.js"></script>
+  </body>
+</html>
