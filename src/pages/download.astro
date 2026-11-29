@@ -1,0 +1,45 @@
+---
+// heybible.org/download: one link for posts and bios that sends each visitor to
+// the right store. A phone goes straight to its store; a computer sees both
+// buttons and the web app. Add ?stay to the address to see the page on a phone.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AppStoreButtons from '../components/AppStoreButtons.astro';
+import Sticker from '../components/Sticker.astro';
+import { WEB_APP_URL } from '../lib/stores';
+---
+
+<BaseLayout
+  title="Download Hey Bible"
+  description="Get Hey Bible, your AI-powered Bible companion. Free on iPhone and Android."
+>
+  <div class="flex flex-col items-center justify-center flex-1 px-4 py-10 text-center">
+    <Sticker name="meadow" size={220} tilt={-2} />
+    <h1 class="text-3xl md:text-4xl mt-6 mb-3">Get Hey Bible</h1>
+    <p class="text-lg max-w-[520px] mb-2 opacity-80">
+      Find any verse, ask about what you're reading, and turn verses into art to
+      share with friends.
+    </p>
+    <p class="text-lg max-w-[520px] mb-4 opacity-80">Free on iPhone and Android.</p>
+
+    <p class="text-sm mb-2 opacity-70" data-redirect-note hidden>Opening your app store…</p>
+    <AppStoreButtons size="large" />
+
+    <p class="mt-8 opacity-80">
+      On a computer? Use Hey Bible in your browser at
+      <a href={WEB_APP_URL}>heybible.app</a>.
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { APP_STORE_URL, PLAY_STORE_URL, storeFor } from '../lib/stores';
+
+  const params = new URLSearchParams(location.search);
+  const store = storeFor(navigator.userAgent, navigator.maxTouchPoints);
+
+  if (store && !params.has('stay')) {
+    document.querySelector<HTMLElement>('[data-redirect-note]')?.removeAttribute('hidden');
+    // replace() keeps this page out of history, so Back returns to the post.
+    location.replace(store === 'ios' ? APP_STORE_URL : PLAY_STORE_URL);
+  }
+</script>
