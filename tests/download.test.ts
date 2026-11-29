@@ -56,6 +56,20 @@ describe("/download page (build output)", () => {
     expect(html).toContain("<title>Download Hey Bible</title>");
   });
 
+  it("is noindex, since Google's phone crawler follows the redirect", () => {
+    const html = readFileSync(page, "utf-8");
+    expect(html).toContain('name="robots" content="noindex"');
+  });
+
+  it("styles the redirect note with text-soft and offers the buttons as a fallback", () => {
+    const html = readFileSync(page, "utf-8");
+    const note = html.match(/<p[^>]*data-redirect-note[^>]*>([\s\S]*?)<\/p>/);
+    expect(note).not.toBeNull();
+    expect(note![0]).toContain("text-soft");
+    expect(note![0]).not.toMatch(/opacity-\d/);
+    expect(note![1]).toContain("tap a button below");
+  });
+
   it("ships the redirect script with both store links and the ?stay escape", () => {
     const assets = join(dist, "_astro");
     const js = readdirSync(assets)
