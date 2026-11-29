@@ -5,7 +5,11 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   site: "https://heybible.org",
-  integrations: [mdx(), sitemap()],
+  integrations: [
+    mdx(),
+    // /download is noindex (it redirects phones to their store), so keep it out of the sitemap.
+    sitemap({ filter: (page) => !page.endsWith("/download/") }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

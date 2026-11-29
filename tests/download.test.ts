@@ -61,6 +61,14 @@ describe("/download page (build output)", () => {
     expect(html).toContain('name="robots" content="noindex"');
   });
 
+  it("is left out of the sitemap, since it is noindex", () => {
+    const sitemaps = readdirSync(dist).filter((f) => /^sitemap-\d+\.xml$/.test(f));
+    expect(sitemaps.length).toBeGreaterThan(0);
+    const xml = sitemaps.map((f) => readFileSync(join(dist, f), "utf-8")).join("");
+    expect(xml).toContain("<loc>https://heybible.org/</loc>");
+    expect(xml).not.toContain("/download");
+  });
+
   it("styles the redirect note with text-soft and offers the buttons as a fallback", () => {
     const html = readFileSync(page, "utf-8");
     const note = html.match(/<p[^>]*data-redirect-note[^>]*>([\s\S]*?)<\/p>/);
