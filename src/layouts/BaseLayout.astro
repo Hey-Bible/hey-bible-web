@@ -12,6 +12,9 @@ interface Props {
   /** A looping MP4 whose first frame is `image`, sent as og:video. */
   video?: string;
   noindex?: boolean;
+  /** Load Google Fonts without blocking rendering and scripts, for a page whose
+      script must run even when fonts.googleapis.com stalls (/download). */
+  asyncFonts?: boolean;
 }
 
 const DEFAULT_IMAGE = '/img/og-image.png';
@@ -27,7 +30,11 @@ const {
   image = DEFAULT_IMAGE,
   video,
   noindex = false,
+  asyncFonts = false,
 } = Astro.props;
+
+const FONTS_URL =
+  'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@300;400;600;700;800&display=swap';
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const imageURL = new URL(image, Astro.site);
@@ -51,10 +58,16 @@ const isHomepage = Astro.url.pathname === '/';
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@300;400;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    {/* A stylesheet whose media doesn't match blocks neither rendering nor
+        scripts; onload switches it on once it arrives. */}
+    {asyncFonts ? (
+      <>
+        <link href={FONTS_URL} rel="stylesheet" media="print" onload="this.media='all'" />
+        <noscript><link href={FONTS_URL} rel="stylesheet" /></noscript>
+      </>
+    ) : (
+      <link href={FONTS_URL} rel="stylesheet" />
+    )}
     <link rel="icon" type="image/x-icon" href="/img/favicons/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/img/favicons/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicons/favicon-32x32.png" />

@@ -13,6 +13,7 @@ import { WEB_APP_URL } from '../lib/stores';
   title="Download Hey Bible"
   description="Get Hey Bible, your AI-powered Bible companion. Free on iPhone and Android."
   noindex={true}
+  asyncFonts={true}
 >
   <div class="flex flex-col items-center justify-center flex-1 px-4 py-10 text-center">
     <Sticker name="meadow" size={220} tilt={-2} />
@@ -54,7 +55,9 @@ import { WEB_APP_URL } from '../lib/stores';
     // still in flight, and when the store app catches the link the tab stays
     // here, so on a slow connection it was left unstyled with broken badges.
     // `load` also waits on Google Fonts, so cap the wait: a stalled request
-    // must not hold up the redirect, which is the point of this page.
+    // must not hold up the redirect, which is the point of this page. The cap
+    // only works because BaseLayout's asyncFonts keeps the fonts stylesheet
+    // from blocking this script; a blocking one would stall it before it runs.
     if (document.readyState === 'complete') go();
     else {
       setTimeout(go, 2000);

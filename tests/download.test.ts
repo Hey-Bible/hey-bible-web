@@ -95,6 +95,24 @@ describe("/download page (build output)", () => {
     expect(js).toMatch(/setTimeout\(\s*\w+\s*,\s*2e3|setTimeout\(\s*\w+\s*,\s*2000/);
   });
 
+  it("loads Google Fonts without blocking, so a stalled fonts request can't stop the redirect script", () => {
+    // A render-blocking stylesheet holds back the parser and every script after
+    // it, so the 2 s cap would never start while fonts.googleapis.com hangs.
+    const html = readFileSync(page, "utf-8");
+    const head = html.slice(0, html.indexOf("</head>")).replace(/<noscript>[\s\S]*?<\/noscript>/g, "");
+    const fonts = head.match(/<link[^>]*fonts\.googleapis\.com\/css2[^>]*>/g);
+    expect(fonts).toHaveLength(1);
+    expect(fonts![0]).toContain('media="print"');
+    expect(fonts![0]).toContain("onload=");
+  });
+
+  it("keeps Google Fonts as a normal stylesheet on other pages", () => {
+    const html = readFileSync(join(dist, "index.html"), "utf-8");
+    const fonts = html.match(/<link[^>]*fonts\.googleapis\.com\/css2[^>]*>/g);
+    expect(fonts).toHaveLength(1);
+    expect(fonts![0]).not.toContain('media="print"');
+  });
+
   it("is linked from the footer", () => {
     const html = readFileSync(join(dist, "index.html"), "utf-8");
     expect(html).toContain('href="/download"');
