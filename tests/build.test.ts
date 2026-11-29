@@ -261,6 +261,9 @@ describe("Static build output", () => {
     it("features page surfaces the developer/agent section", () => {
       const html = readPage("features/index.html");
       expect(html).toContain("For Developers &amp; AI Agents");
+      expect(html).toContain("give your AI agent access to your Hey Bible account");
+      expect(html).not.toContain("access to the Bible");
+      expect(html).not.toContain("quote Scripture");
       expect(html).toContain("MCP Server");
       expect(html).toContain("Agent Skill");
       expect(html).toContain("CLI");
@@ -268,7 +271,10 @@ describe("Static build output", () => {
 
     it("agents page describes every connection method", () => {
       const html = readPage("agents/index.html");
-      expect(html).toContain("gateway for giving AI agents access to the Bible");
+      expect(html).toContain("Give your AI agent access to your Hey Bible account");
+      // Agents reach a person's account; we don't hand out Bible text directly.
+      expect(html).not.toContain("access to the Bible");
+      expect(html).not.toContain("access to Scripture");
       expect(html).toContain("@hey-bible/cli");
       expect(html).toContain("@hey-bible/mcp");
       expect(html).toContain("@hey-bible/client");
