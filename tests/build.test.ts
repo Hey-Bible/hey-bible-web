@@ -460,10 +460,17 @@ describe("Static build output", () => {
       expect(existsSync(join(dist, "img/blog/a-new-look-hero-dark.png"))).toBe(true);
     });
 
-    it("says where the look is live today without promising a store date", () => {
+    it("says where the look is live today and which app version brings it, without promising a store date", () => {
       const post = readPage("blog/a-new-look/index.html");
       expect(post).toContain("https://heybible.app");
-      expect(post).toContain("with the next update");
+      expect(post).toContain("in version 3.1");
+      expect(post).not.toMatch(/(coming|available|arrives?) (on|by) (January|February|March|April|May|June|July|August|September|October|November|December)/);
+    });
+
+    it("plays the App Store header loop in the built post", () => {
+      const post = readPage("blog/a-new-look/index.html");
+      expect(post).toMatch(/<video[^>]+src="\/video\/app-store-header\.mp4"[^>]+muted[^>]+playsinline/);
+      expect(existsSync(join(dist, "video/app-store-header.mp4"))).toBe(true);
     });
   });
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { existsSync, readdirSync, readFileSync } from "fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { join } from "path";
 // @ts-expect-error plain JavaScript module without type declarations
 import { featureScreens, jobs, storeFrames, storeSizes } from "../scripts/brand/render.mjs";
@@ -410,6 +410,22 @@ describe("Brand images", () => {
     const made = (jobs as [string, number, number, string][]).filter(([, , , output]) => /a-new-look-(before-after|app|night)/.test(output));
     expect(made).toHaveLength(3);
     for (const [source] of made) expect(source).toMatch(/^brand\/store\/phones\.html\?.*shots=/);
+  });
+
+  it("plays the App Store header in the new-look post and links the articles on how it was made", () => {
+    const post = readFileSync(join(root, "src/content/blog/a-new-look.mdx"), "utf-8");
+    const video = post.match(/<video src="(\/video\/[^"]+\.mp4)" poster="(\/img\/blog\/[^"]+)"[^>]*aria-label="([^"]+)"/);
+    expect(video, "the header video should be in the post").not.toBeNull();
+    const [, src, poster, label] = video!;
+    expect(existsSync(join(root, "public", src)), src).toBe(true);
+    expect(existsSync(join(root, "public", poster)), poster).toBe(true);
+    expect(label.length).toBeGreaterThan(40);
+    // The web copy is small; the 3840 px original stays in brand/store for the App Store
+    expect(statSync(join(root, "public", src)).size).toBeLessThan(1_000_000);
+    for (const article of ["app-store-header-video", "animated-link-previews"]) {
+      expect(post).toContain(`https://workingdevshero.com/blog/${article}/`);
+    }
+    expect(post).toMatch(/^updatedDate: \d{4}-\d{2}-\d{2}$/m);
   });
 
   it("labels every verse as World English Bible, which is free to set in a picture", () => {
