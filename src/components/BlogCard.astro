@@ -1,5 +1,6 @@
 ---
 import FormattedDate from './FormattedDate.astro';
+import PostMedia from './PostMedia.astro';
 
 interface Props {
   title: string;
@@ -7,11 +8,13 @@ interface Props {
   pubDate: Date;
   heroImage?: string;
   heroImageDark?: string;
+  heroVideo?: string;
+  heroVideoDark?: string;
   tags?: string[];
   slug: string;
 }
 
-const { title, description, pubDate, heroImage, heroImageDark, tags, slug } = Astro.props;
+const { title, description, pubDate, heroImage, heroImageDark, heroVideo, heroVideoDark, tags, slug } = Astro.props;
 ---
 
 <a href={`/blog/${slug}`} class="block no-underline group">
@@ -19,17 +22,13 @@ const { title, description, pubDate, heroImage, heroImageDark, tags, slug } = As
     class="sticker-card overflow-hidden transition-all duration-300 hover:-translate-y-1"
   >
     {heroImage && (
-      <img
-        src={heroImage}
+      <PostMedia
+        image={heroImage}
+        imageDark={heroImageDark}
+        video={heroVideo}
+        videoDark={heroVideoDark}
         alt={title}
-        class:list={["w-full h-48 object-cover", heroImageDark && "only-light"]}
-      />
-    )}
-    {heroImage && heroImageDark && (
-      <img
-        src={heroImageDark}
-        alt={title}
-        class="w-full h-48 object-cover only-dark"
+        class="w-full h-48 object-cover"
       />
     )}
     <div class="p-5">

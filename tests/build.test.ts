@@ -460,10 +460,72 @@ describe("Static build output", () => {
       expect(existsSync(join(dist, "img/blog/a-new-look-hero-dark.png"))).toBe(true);
     });
 
-    it("says where the look is live today without promising a store date", () => {
+    it("says where the look is live today and which app version brings it, without promising a store date", () => {
       const post = readPage("blog/a-new-look/index.html");
       expect(post).toContain("https://heybible.app");
-      expect(post).toContain("with the next update");
+      expect(post).toContain("in version 3.1");
+      expect(post).not.toMatch(/(coming|available|arrives?) (on|by) (January|February|March|April|May|June|July|August|September|October|November|December)/);
+    });
+
+    it("plays its hero as a silent loop that starts on the hero picture, by day and by night", () => {
+      const post = readPage("blog/a-new-look/index.html");
+      const videos = [...post.matchAll(/<video data-post-video [^>]*>/g)].map(([tag]) => tag);
+      expect(videos).toHaveLength(2);
+      const [day, night] = videos;
+      expect(day).toContain('src="/video/a-new-look-hero.mp4"');
+      expect(day).toContain('poster="/img/blog/a-new-look-hero.png"');
+      expect(day).toMatch(/class="[^"]*only-light"/);
+      expect(night).toContain('src="/video/a-new-look-hero-dark.mp4"');
+      expect(night).toContain('poster="/img/blog/a-new-look-hero-dark.png"');
+      expect(night).toMatch(/class="[^"]*only-dark"/);
+      for (const video of videos) {
+        // Browsers only start a video by themselves when it is silent
+        for (const attribute of ["muted", "loop", "playsinline"]) {
+          expect(video, attribute).toMatch(new RegExp(`\\s${attribute}(\\s|>)`));
+        }
+        // Nothing downloads until the page decides to play it
+        expect(video).toContain('preload="none"');
+        expect(video).not.toMatch(/\sautoplay/);
+        expect(video).toContain('aria-label="A New Look for Hey Bible"');
+      }
+      for (const file of ["video/a-new-look-hero.mp4", "video/a-new-look-hero-dark.mp4"]) {
+        expect(existsSync(join(dist, file)), file).toBe(true);
+      }
+      // The still pictures are only drawn as posters now, not as <img> as well
+      expect(post).not.toContain('<img src="/img/blog/a-new-look-hero');
+    });
+
+    it("plays the hero loop on the post's card in the blog list and under its tags", () => {
+      for (const page of ["blog/index.html", "blog/tag/update/index.html"]) {
+        const html = readPage(page);
+        expect(html, page).toMatch(/<video data-post-video src="\/video\/a-new-look-hero\.mp4" poster="\/img\/blog\/a-new-look-hero\.png"[^>]*class="w-full h-48 object-cover only-light"/);
+        expect(html, page).toMatch(/<video data-post-video src="\/video\/a-new-look-hero-dark\.mp4" poster="\/img\/blog\/a-new-look-hero-dark\.png"[^>]*class="w-full h-48 object-cover only-dark"/);
+      }
+      // Posts without a video keep their pictures
+      expect(readPage("blog/index.html")).toContain('<img src="/img/blog/welcome-hero.png"');
+    });
+
+    it("sends the day loop as the post's link preview video, at the size of the file", () => {
+      const html = readPage("blog/a-new-look/index.html");
+      const video = "https://heybible.org/video/a-new-look-hero.mp4";
+      expect(html).toContain('property="og:image" content="https://heybible.org/img/blog/a-new-look-hero.png"');
+      expect(html).toContain(`property="og:video" content="${video}"`);
+      expect(html).toContain(`property="og:video:secure_url" content="${video}"`);
+      expect(html).toContain('property="og:video:type" content="video/mp4"');
+      expect(html).toContain('property="og:video:width" content="1600"');
+      expect(html).toContain('property="og:video:height" content="900"');
+      // The picture is the video's first frame, so it is the same size
+      expect(html).toContain('property="og:image:width" content="1600"');
+      expect(html).toContain('property="og:image:height" content="900"');
+      // One video, the day one, whatever the reader's colour mode
+      const tags = [...html.matchAll(/<meta property="og:video" content="([^"]+)"/g)].map(([, url]) => url);
+      expect(tags).toEqual([video]);
+    });
+
+    it("plays the App Store header loop in the built post", () => {
+      const post = readPage("blog/a-new-look/index.html");
+      expect(post).toMatch(/<video[^>]+src="\/video\/app-store-header\.mp4"[^>]+muted[^>]+playsinline/);
+      expect(existsSync(join(dist, "video/app-store-header.mp4"))).toBe(true);
     });
   });
 

@@ -23,6 +23,9 @@ export const FPS = 30;
  */
 export const videos = [
   ['brand/og-image.html', 1200, 630, 8, 'public/video/og.mp4', 20],
+  // The new-look post's hero, by day and by night (its heroVideo and heroVideoDark)
+  ['brand/blog-sticker-look-hero.html', 1600, 900, 8, 'public/video/a-new-look-hero.mp4', 22],
+  ['brand/blog-sticker-look-hero.html?night', 1600, 900, 8, 'public/video/a-new-look-hero-dark.mp4', 22],
   ['brand/store/hero.html', 3840, 1646, 8, 'brand/store/app-store-header-3840x1646.mp4', 15],
   ['brand/store/hero.html', 3840, 2560, 8, 'brand/store/app-store-search-3840x2560.mp4', 15],
 ];

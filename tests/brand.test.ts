@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { existsSync, readdirSync, readFileSync } from "fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { join } from "path";
 // @ts-expect-error plain JavaScript module without type declarations
 import { featureScreens, jobs, storeFrames, storeSizes } from "../scripts/brand/render.mjs";
@@ -133,19 +133,26 @@ describe("Brand images", () => {
     const post = readFileSync(join(root, "src/content/blog/a-new-look.mdx"), "utf-8");
     expect(post).toMatch(/^heroImage: "\/img\/blog\/a-new-look-hero\.png"$/m);
     expect(post).toMatch(/^heroImageDark: "\/img\/blog\/a-new-look-hero-dark\.png"$/m);
-    expect(readFileSync(join(root, "src/content.config.ts"), "utf-8")).toMatch(/heroImageDark: z\.string\(\)\.optional\(\)/);
+    expect(readFileSync(join(root, "src/lib/blog-schema.ts"), "utf-8")).toMatch(/heroImageDark: z\.string\(\)\.optional\(\)/);
 
+    // The post's header and its card both draw the hero with PostMedia, which
+    // marks the day media .only-light and the night media .only-dark
     for (const file of ["src/layouts/BlogPost.astro", "src/components/BlogCard.astro"]) {
       const source = readFileSync(join(root, file), "utf-8");
-      expect(source, file).toMatch(/src=\{heroImage\}[\s\S]*?heroImageDark && "only-light"/);
-      expect(source, file).toMatch(/src=\{heroImageDark\}[\s\S]*?class="[^"]*only-dark"/);
+      expect(source, file).toMatch(/<PostMedia\s[^>]*image=\{heroImage\}\s+imageDark=\{heroImageDark\}\s+video=\{heroVideo\}\s+videoDark=\{heroVideoDark\}/);
     }
+    const media = readFileSync(join(root, "src/components/PostMedia.astro"), "utf-8");
+    expect(media).toContain("{ image, video, mode: imageDark ? 'only-light' : undefined }");
+    expect(media).toContain("{ image: imageDark, video: videoDark, mode: 'only-dark' }");
     // Every page that lists or shows a post passes the night picture on
     for (const file of ["src/pages/blog/[...slug].astro", "src/pages/blog/index.astro", "src/pages/blog/tag/[tag].astro"]) {
-      expect(readFileSync(join(root, file), "utf-8"), file).toContain("heroImageDark={post.data.heroImageDark}");
+      const page = readFileSync(join(root, file), "utf-8");
+      expect(page, file).toContain("heroImageDark={post.data.heroImageDark}");
+      expect(page, file).toContain("heroVideo={post.data.heroVideo}");
+      expect(page, file).toContain("heroVideoDark={post.data.heroVideoDark}");
     }
-    // The share image is the day picture whatever the reader's colour mode
-    expect(readFileSync(join(root, "src/layouts/BlogPost.astro"), "utf-8")).toContain("image={heroImage}>");
+    // The share image and video are the day ones whatever the reader's colour mode
+    expect(readFileSync(join(root, "src/layouts/BlogPost.astro"), "utf-8")).toContain("image={heroImage} video={heroVideo}>");
 
     const css = readFileSync(join(root, "src/styles/global.css"), "utf-8");
     expect(css).toMatch(/\.only-dark,\s*html\[data-theme="dark"\] \.only-light \{\s*display: none;/);
@@ -203,7 +210,7 @@ describe("Brand images", () => {
 
   it("has motion for every moving part the art and pages name", () => {
     const css = readFileSync(join(root, "brand/motion.css"), "utf-8");
-    const files = ["brand/art.js", "brand/og-image.html", "brand/store/hero.html"];
+    const files = ["brand/art.js", "brand/og-image.html", "brand/store/hero.html", "brand/blog-sticker-look-hero.html"];
     const named = new Set<string>();
     for (const file of files) {
       const text = readFileSync(join(root, file), "utf-8");
@@ -251,7 +258,8 @@ describe("Brand images", () => {
     for (const file of pages) {
       const page = readFileSync(join(root, file), "utf-8");
       const sprigs = page.match(/class="bit[^"]*" data-art="sprig-/g)?.length ?? 0;
-      const stars = page.match(/class="bit[^"]*" data-art="star"/g)?.length ?? 0;
+      // Count the stars in the still: m-twinkle ones only show in a video
+      const stars = page.match(/class="bit(?![^"]*m-twinkle)[^"]*" data-art="star"/g)?.length ?? 0;
       expect(sprigs, `${file}: sprigs`).toBeGreaterThanOrEqual(1);
       expect(stars, `${file}: stars`).toBeGreaterThanOrEqual(4);
       // Thin: a pattern, not a crowd
@@ -412,6 +420,20 @@ describe("Brand images", () => {
     for (const [source] of made) expect(source).toMatch(/^brand\/store\/phones\.html\?.*shots=/);
   });
 
+  it("plays the App Store header in the new-look post and links the article on how it was made", () => {
+    const post = readFileSync(join(root, "src/content/blog/a-new-look.mdx"), "utf-8");
+    const video = post.match(/<video src="(\/video\/[^"]+\.mp4)" poster="(\/img\/blog\/[^"]+)"[^>]*aria-label="([^"]+)"/);
+    expect(video, "the header video should be in the post").not.toBeNull();
+    const [, src, poster, label] = video!;
+    expect(existsSync(join(root, "public", src)), src).toBe(true);
+    expect(existsSync(join(root, "public", poster)), poster).toBe(true);
+    expect(label.length).toBeGreaterThan(40);
+    // The web copy is small; the 3840 px original stays in brand/store for the App Store
+    expect(statSync(join(root, "public", src)).size).toBeLessThan(1_000_000);
+    expect(post).toContain("https://workingdevshero.com/blog/app-store-header-video/");
+    expect(post).toMatch(/^updatedDate: \d{4}-\d{2}-\d{2}$/m);
+  });
+
   it("labels every verse as World English Bible, which is free to set in a picture", () => {
     const sources = ["brand/store/hero.html", "brand/social/post.html", "scripts/brand/render.mjs"];
     let labels = 0;
@@ -441,7 +463,7 @@ describe("Brand images", () => {
     }
 
     it("has a source page for every video", () => {
-      for (const [source] of all) expect(existsSync(join(root, source)), source).toBe(true);
+      for (const [source] of all) expect(existsSync(join(root, source.split("?")[0])), source).toBe(true);
     });
 
     it("moves a picture that is also rendered as a still, so the two match", () => {
@@ -501,6 +523,49 @@ describe("Brand images", () => {
       expect(safe).toContain('class="lockup"');
       expect(safe).toContain('class="tagline"');
       expect(safe).toContain('data-art="meadow"');
+    });
+
+    it("moves the new-look post's hero by day and by night, from the pages that draw its stills", () => {
+      const post = readFileSync(join(root, "src/content/blog/a-new-look.mdx"), "utf-8");
+      const field = (name: string) => post.match(new RegExp(`^${name}: "([^"]+)"$`, "m"))?.[1];
+      const stills = jobs as [string, number, number, string][];
+      for (const [image, video] of [
+        ["heroImage", "heroVideo"],
+        ["heroImageDark", "heroVideoDark"],
+      ]) {
+        const [imagePath, videoPath] = [field(image), field(video)];
+        expect(videoPath, video).toMatch(/^\/video\/[\w-]+\.mp4$/);
+        const still = stills.find(([, , , output]) => output === `public${imagePath}`);
+        const moving = all.find(([, , , , output]) => output === `public${videoPath}`);
+        expect(still, image).toBeDefined();
+        expect(moving, video).toBeDefined();
+        // Same page, same size: the video's first frame is the post's picture
+        expect(moving!.slice(0, 3), video).toEqual(still!.slice(0, 3));
+        // Small enough to play on a card in a list of posts
+        expect(statSync(join(root, `public${videoPath}`)).size, videoPath).toBeLessThan(600_000);
+      }
+    });
+
+    it("leaves the new-look hero's still as it was: everything moves from its resting place", () => {
+      const page = readFileSync(join(root, "brand/blog-sticker-look-hero.html"), "utf-8");
+      expect(page).toContain('<link rel="stylesheet" href="motion.css" />');
+      expect(page).toContain("has('play')) document.documentElement.classList.add('play')");
+      // Each sticker's resting tilt is its rule's transform, and the first and
+      // last keyframes come back to it, so the paused page is the still
+      const rocks = [...page.matchAll(/\.(m-rock-[\w-]+) \{ transform: ([^;]+); animation-name: \1; \}/g)];
+      expect(rocks.map(([, name]) => name)).toEqual(["m-rock-sun", "m-rock-scene", "m-rock-moon"]);
+      for (const [, name, rest] of rocks) {
+        const keyframes = page.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n      \\}`))![1];
+        const ends = keyframes.match(/^\s*0%[^{]*100% \{ transform: ([^;]+);/m);
+        expect(ends, name).not.toBeNull();
+        expect(ends![1], name).toBe(`${rest} translateY(0)`);
+        expect(page, name).toContain(`class="sticker ${name}"`);
+      }
+      // No sticker keeps an inline transform the motion would fight with
+      expect(page).not.toMatch(/class="sticker[^"]*"[^>]*style="[^"]*transform:/);
+      // Stars that only twinkle in the video start hidden, so the still has none of them
+      expect(page.match(/class="bit m-twinkle/g)).toHaveLength(4);
+      expect(readFileSync(join(root, "brand/motion.css"), "utf-8")).toMatch(/\.m-twinkle \{\s*opacity: 0;/);
     });
 
     it("has no sound track", () => {
