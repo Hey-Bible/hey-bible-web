@@ -1,4 +1,6 @@
 ---
+import { APP_STORE_URL, PLAY_STORE_URL } from '../lib/stores';
+
 interface Props {
   size?: 'default' | 'large';
 }
@@ -9,9 +11,10 @@ const sizeClass = size === 'large' ? 'app-store-icon-large' : '';
 
 <div class="flex flex-col gap-3 items-center mt-2">
   <a
-    href="https://apps.apple.com/us/app/hey-bible/id6474075530"
+    href={APP_STORE_URL}
     target="_blank"
     rel="noopener noreferrer"
+    data-store="ios"
   >
     <img
       class={`app-store-icon ${sizeClass}`}
@@ -20,9 +23,10 @@ const sizeClass = size === 'large' ? 'app-store-icon-large' : '';
     />
   </a>
   <a
-    href="https://play.google.com/store/apps/details?id=com.workingdevshero.heybible"
+    href={PLAY_STORE_URL}
     target="_blank"
     rel="noopener noreferrer"
+    data-store="android"
   >
     <img
       class={`app-store-icon ${sizeClass}`}

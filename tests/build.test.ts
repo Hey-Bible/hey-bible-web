@@ -14,6 +14,7 @@ describe("Static build output", () => {
     const pages = [
       "index.html",
       "about/index.html",
+      "download/index.html",
       "account/index.html",
       "privacy/index.html",
       "terms/index.html",
