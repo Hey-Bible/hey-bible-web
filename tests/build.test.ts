@@ -264,6 +264,8 @@ describe("Static build output", () => {
       expect(html).toContain("give your AI agent access to your Hey Bible account");
       expect(html).not.toContain("access to the Bible");
       expect(html).not.toContain("quote Scripture");
+      expect(html).not.toContain("gateway");
+      expect(html).toContain("Connect your AI agent →");
       expect(html).toContain("MCP Server");
       expect(html).toContain("Agent Skill");
       expect(html).toContain("CLI");
