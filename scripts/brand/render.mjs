@@ -113,6 +113,7 @@ export const jobs = [
   // The same header is served from the site, where older links point.
   ['brand/social/x-header.html', 1500, 500, 'public/img/hey-bible-cover.png'],
   ['brand/social/facebook-cover.html', 1640, 624, `${social}/facebook-cover.png`],
+  ['brand/social/youtube-banner.html', 2560, 1440, `${social}/youtube-banner.png`],
   [post, 1080, 1080, `${social}/post-square.png`],
   [post, 1080, 1350, `${social}/post-portrait.png`],
   [post, 1080, 1920, `${social}/post-story.png`],

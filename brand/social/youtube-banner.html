@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- YouTube channel banner: 2560×1440. TVs show all of it, desktops a wide
+     strip through the middle, and phones only the centre 1546×423, so the
+     logo, line and meadow sit inside that centre box and the rest is scenery. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hey Bible YouTube banner</title>
+    <link rel="stylesheet" href="../brand.css" />
+    <style>
+      .canvas { width: 2560px; height: 1440px; }
+      .safe {
+        position: absolute; left: 507px; top: 508px; width: 1546px; height: 423px;
+        display: flex; align-items: center; justify-content: center; gap: 90px;
+      }
+      .lockup { --logo: 118px; }
+      .tagline { margin: 30px 0 0; font-size: 46px; color: var(--soft-ink); }
+      .meadow { --cut: 7px; width: 400px; transform: rotate(3deg); }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <span class="decor" data-art="sprig-sage" style="width: 240px; left: 140px; top: -60px; transform: rotate(190deg)"></span>
+      <span class="decor" data-art="sprig-rose" style="width: 240px; right: 120px; bottom: -60px; transform: rotate(-20deg)"></span>
+      <span class="decor" data-art="sprig-sage" style="width: 200px; right: -40px; top: 120px; transform: rotate(220deg)"></span>
+      <span class="decor" data-art="sprig-rose" style="width: 200px; left: -30px; bottom: 140px; transform: rotate(20deg)"></span>
+      <span class="sticker" data-art="sun" style="position: absolute; --cut: 5px; width: 130px; left: 330px; top: 560px; transform: rotate(-8deg)"></span>
+      <span class="sticker" data-art="dove" style="position: absolute; --cut: 5px; width: 170px; left: 2170px; top: 540px; transform: rotate(6deg)"></span>
+      <span class="sticker" data-art="bible" style="position: absolute; --cut: 5px; width: 150px; left: 560px; top: 330px; transform: rotate(-6deg)"></span>
+      <span class="sticker" data-art="sheep" style="position: absolute; --cut: 5px; width: 170px; left: 1890px; top: 990px; transform: rotate(4deg)"></span>
+      <span class="bit" data-art="star" style="left: 900px; top: 300px; width: 40px"></span>
+      <span class="bit" data-art="star" style="left: 1700px; top: 270px; width: 34px; color: var(--rose)"></span>
+      <span class="bit" data-art="star" style="left: 760px; top: 1080px; width: 34px; color: var(--sage)"></span>
+      <span class="bit" data-art="star" style="left: 2300px; top: 360px; width: 38px"></span>
+      <span class="bit" data-art="star" style="left: 300px; top: 1000px; width: 34px; color: var(--rose)"></span>
+      <span class="bit" data-art="sprig-sage" style="left: 1280px; top: 1080px; width: 80px; rotate: 70deg"></span>
+      <span class="bit" data-art="sprig-rose" style="left: 1500px; top: 330px; width: 74px; rotate: 20deg"></span>
+      <div class="safe">
+        <div>
+          <div class="lockup"><span data-art="mark"></span><span class="wordmark">Hey Bible</span></div>
+          <p class="tagline">Your AI-powered Bible companion</p>
+        </div>
+        <span class="sticker meadow" data-art="meadow"></span>
+      </div>
+    </div>
+    <script src="../art.js"></script>
+  </body>
+</html>

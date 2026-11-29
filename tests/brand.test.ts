@@ -56,6 +56,7 @@ describe("Brand images", () => {
     expect(sizes["avatar.png"]).toBe("1024x1024");
     expect(sizes["x-header.png"]).toBe("1500x500");
     expect(sizes["facebook-cover.png"]).toBe("1640x624");
+    expect(sizes["youtube-banner.png"]).toBe("2560x1440");
     expect(sizes["post-square.png"]).toBe("1080x1080");
     expect(sizes["post-portrait.png"]).toBe("1080x1350");
     expect(sizes["post-story.png"]).toBe("1080x1920");
@@ -253,6 +254,7 @@ describe("Brand images", () => {
       "brand/blog-sticker-look-hero.html",
       "brand/social/x-header.html",
       "brand/social/facebook-cover.html",
+      "brand/social/youtube-banner.html",
       "brand/social/post.html",
       "brand/store/feature-graphic.html",
     ];
@@ -266,6 +268,22 @@ describe("Brand images", () => {
       // Thin: a pattern, not a crowd
       expect(sprigs + stars, `${file}: sprigs and stars`).toBeLessThanOrEqual(12);
     }
+  });
+
+  it("puts the current tagline on every profile header", () => {
+    for (const file of ["brand/social/x-header.html", "brand/social/facebook-cover.html", "brand/social/youtube-banner.html"]) {
+      const page = readFileSync(join(root, file), "utf-8");
+      expect(page, file).toContain('<p class="tagline">Your AI-powered Bible companion</p>');
+      expect(page, file).not.toContain("Search, study and share Scripture");
+    }
+  });
+
+  it("keeps the YouTube banner's logo, line and meadow inside the area phones show", () => {
+    const page = readFileSync(join(root, "brand/social/youtube-banner.html"), "utf-8");
+    // YouTube's safe area for every device is the centre 1546 x 423 of a 2560 x 1440 banner
+    expect(page).toMatch(/\.safe \{[^}]*left: 507px; top: 508px; width: 1546px; height: 423px;/);
+    const safe = page.slice(page.indexOf('<div class="safe">'));
+    for (const piece of ['data-art="mark"', 'class="wordmark"', 'class="tagline"', 'data-art="meadow"']) expect(safe).toContain(piece);
   });
 
   it("keeps the scatter clear of a square post's plate", () => {
