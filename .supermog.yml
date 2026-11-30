@@ -2,3 +2,23 @@ learn:
   file: CLAUDE.md
 report:
   friction: true
+
+verify:
+  # The prose the QA session follows to bring the site up: build, serve with wrangler dev,
+  # theme and /download quirks.
+  notes: docs/VERIFY.md
+  # What the browser can see: pages, assets, the Worker and the config that decides how
+  # they are served. The notes and this file are included so a change that breaks bring-up
+  # is caught by a run that tries it.
+  paths: [
+    "src/**",
+    "public/**",
+    "worker/**",
+    "astro.config.mjs",
+    "wrangler.jsonc",
+    "package.json",
+    "package-lock.json",
+    "docs/VERIFY.md",
+    ".supermog.yml"
+  ]
+  evidence: both
