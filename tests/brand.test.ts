@@ -211,7 +211,13 @@ describe("Brand images", () => {
 
   it("has motion for every moving part the art and pages name", () => {
     const css = readFileSync(join(root, "brand/motion.css"), "utf-8");
-    const files = ["brand/art.js", "brand/og-image.html", "brand/store/hero.html", "brand/blog-sticker-look-hero.html"];
+    const files = [
+      "brand/art.js",
+      "brand/og-image.html",
+      "brand/store/hero.html",
+      "brand/blog-sticker-look-hero.html",
+      "brand/blog-passages-hero.html",
+    ];
     const named = new Set<string>();
     for (const file of files) {
       const text = readFileSync(join(root, file), "utf-8");
@@ -657,6 +663,34 @@ describe("Brand images", () => {
       // Stars that only twinkle in the video start hidden, so the still has none of them
       expect(page.match(/class="bit m-twinkle/g)).toHaveLength(4);
       expect(readFileSync(join(root, "brand/motion.css"), "utf-8")).toMatch(/\.m-twinkle \{\s*opacity: 0;/);
+    });
+
+    it("moves the passages post's hero from the page that draws its still", () => {
+      const post = readFileSync(join(root, "src/content/blog/passages-across-chapters.mdx"), "utf-8");
+      expect(post).toMatch(/^heroImage: "\/img\/blog\/passages-across-chapters-hero\.png"$/m);
+      expect(post).toMatch(/^heroVideo: "\/video\/passages-across-chapters-hero\.mp4"$/m);
+      const still = (jobs as [string, number, number, string][]).find(
+        ([, , , output]) => output === "public/img/blog/passages-across-chapters-hero.png",
+      );
+      const moving = all.find(([, , , , output]) => output === "public/video/passages-across-chapters-hero.mp4");
+      expect(still).toBeDefined();
+      expect(moving).toBeDefined();
+      expect(moving!.slice(0, 3)).toEqual(still!.slice(0, 3));
+      expect(statSync(join(root, "public/video/passages-across-chapters-hero.mp4")).size).toBeLessThan(600_000);
+    });
+
+    it("leaves the passages hero's still as it was: everything moves from its resting place", () => {
+      const page = readFileSync(join(root, "brand/blog-passages-hero.html"), "utf-8");
+      expect(page).toContain('<link rel="stylesheet" href="motion.css" />');
+      expect(page).toContain("has('play')) document.documentElement.classList.add('play')");
+      // The highlight glows from, and back to, the opacity it has in the still
+      expect(page).toMatch(/<path class="m-shine"[^>]* opacity="0\.75"\/>/);
+      expect(page).toMatch(/@keyframes m-shine \{\s*0%, 50%, 100% \{ opacity: 0\.75; \}/);
+      expect(page).toMatch(/@keyframes m-arc \{\s*0%, 50%, 100% \{ transform: scale\(1\); \}/);
+      // The bobbing stickers keep their tilt in `rotate`, which the motion's transform adds to
+      expect(page).not.toMatch(/class="sticker[^"]*m-[^"]*"[^>]*style="[^"]*transform:/);
+      // Stars that only twinkle in the video start hidden, so the still has none of them
+      expect(page.match(/class="bit m-twinkle/g)).toHaveLength(4);
     });
 
     it("has no sound track", () => {

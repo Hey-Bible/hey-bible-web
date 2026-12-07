@@ -75,6 +75,7 @@ describe("videoSize", () => {
     expect(publicVideoSize("/video/og.mp4")).toEqual({ width: 1200, height: 630 });
     expect(publicVideoSize("/video/a-new-look-hero.mp4")).toEqual({ width: 1600, height: 900 });
     expect(publicVideoSize("/video/a-new-look-hero-dark.mp4")).toEqual({ width: 1600, height: 900 });
+    expect(publicVideoSize("/video/passages-across-chapters-hero.mp4")).toEqual({ width: 1600, height: 900 });
   });
 
   it("has no answer for a file without a picture track", () => {

@@ -4,12 +4,19 @@
      by `npm run brand`. Two page stickers, Genesis 8 and Genesis 9, with one
      highlight running from 8:20 across the gap to 9:17 (the 9:1 marker shows
      where chapter 9 begins), under the rainbow of that passage's covenant
-     (Genesis 9:13) and the dove with its olive leaf (Genesis 8:11). -->
+     (Genesis 9:13) and the dove with its olive leaf (Genesis 8:11).
+     `npm run brand:video` renders the same picture in motion, as
+     public/video/passages-across-chapters-hero.mp4 (the post's heroVideo):
+     the pages bob, the highlight across the gap glows, the rainbow breathes,
+     the dove drifts, the sprigs sway and the stars twinkle. Every animation
+     starts and ends on the still, so the first frame is the PNG. Open this
+     file with ?play to watch it. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Look up a passage that crosses chapters</title>
     <link rel="stylesheet" href="brand.css" />
+    <link rel="stylesheet" href="motion.css" />
     <style>
       .canvas {
         width: 1600px;
@@ -28,29 +35,46 @@
       .tagline { margin: 0; font-size: 44px; color: var(--soft-ink); }
       .words { display: flex; flex-direction: column; align-items: center; gap: 26px; }
       .page text { font-family: 'Fredoka', sans-serif; font-weight: 600; }
+      /* The highlight across the gap glows twice, from its resting opacity */
+      .m-shine { animation-name: m-shine; }
+      @keyframes m-shine {
+        0%, 50%, 100% { opacity: 0.75; }
+        25%, 75% { opacity: 1; }
+      }
+      /* The rainbow breathes from its foot, resting on the pages */
+      .m-arc { transform-origin: 50% 100%; animation-name: m-arc; }
+      @keyframes m-arc {
+        0%, 50%, 100% { transform: scale(1); }
+        25%, 75% { transform: scale(1.018); }
+      }
     </style>
   </head>
   <body>
     <div class="canvas" id="canvas">
       <span class="decor" data-art="sprig-rose" style="width: 190px; left: -40px; bottom: -30px; transform: rotate(-24deg)"></span>
       <span class="decor" data-art="sprig-sage" style="width: 190px; right: -36px; top: -44px; transform: rotate(204deg)"></span>
-      <span class="bit" data-art="sprig-sage" style="left: 206px; top: 470px; width: 76px; rotate: 30deg"></span>
-      <span class="bit" data-art="sprig-rose" style="left: 1352px; top: 600px; width: 76px; rotate: -30deg"></span>
-      <span class="bit" data-art="star" style="left: 176px; top: 166px; width: 38px"></span>
-      <span class="bit" data-art="star" style="left: 1430px; top: 360px; width: 32px; color: var(--sage)"></span>
-      <span class="bit" data-art="star" style="left: 330px; top: 700px; width: 30px; color: var(--rose)"></span>
-      <span class="bit" data-art="star" style="left: 1270px; top: 790px; width: 36px"></span>
-      <span class="bit" data-art="star" style="left: 760px; top: 46px; width: 26px; color: var(--rose)"></span>
+      <span class="bit m-sprig" data-art="sprig-sage" style="left: 206px; top: 470px; width: 76px; rotate: 30deg"></span>
+      <span class="bit m-sprig" data-art="sprig-rose" style="left: 1352px; top: 600px; width: 76px; rotate: -30deg"></span>
+      <span class="bit m-glint" data-art="star" style="left: 176px; top: 166px; width: 38px"></span>
+      <span class="bit m-glint b" data-art="star" style="left: 1430px; top: 360px; width: 32px; color: var(--sage)"></span>
+      <span class="bit m-glint c" data-art="star" style="left: 330px; top: 700px; width: 30px; color: var(--rose)"></span>
+      <span class="bit m-glint b" data-art="star" style="left: 1270px; top: 790px; width: 36px"></span>
+      <span class="bit m-glint c" data-art="star" style="left: 760px; top: 46px; width: 26px; color: var(--rose)"></span>
+      <!-- Stars that are not in the still: each shows for a moment in the video -->
+      <span class="bit m-twinkle" data-art="star" style="left: 96px; top: 330px; width: 32px"></span>
+      <span class="bit m-twinkle b" data-art="star" style="left: 1500px; top: 170px; width: 28px; color: var(--rose)"></span>
+      <span class="bit m-twinkle c" data-art="star" style="left: 560px; top: 90px; width: 26px; color: var(--sage)"></span>
+      <span class="bit m-twinkle d" data-art="star" style="left: 1120px; top: 830px; width: 30px"></span>
 
       <div class="scene">
         <!-- The highlight runs on under both pages, across the gap between the chapters -->
         <span style="left: 400px; top: 370px; width: 200px">
           <svg viewBox="0 0 200 190" style="display:block;width:100%;overflow:visible">
-            <path d="M8 170 C 90 172, 110 22, 192 20" fill="none" stroke="#E8C277" stroke-width="30" stroke-linecap="round" opacity="0.75"/>
+            <path class="m-shine" d="M8 170 C 90 172, 110 22, 192 20" fill="none" stroke="#E8C277" stroke-width="30" stroke-linecap="round" opacity="0.75"/>
           </svg>
         </span>
         <!-- Genesis 8: the highlight starts at verse 20, near the end of the chapter -->
-        <span class="sticker page" style="left: 200px; top: 262px; rotate: -4deg">
+        <span class="sticker page m-bob-a" style="left: 200px; top: 262px; rotate: -4deg">
           <svg viewBox="0 0 150 190">
             <rect x="3" y="3" width="144" height="184" rx="12" fill="#FDF8EE" stroke="#43302A" stroke-width="2.6"/>
             <text x="75" y="30" text-anchor="middle" font-size="17" fill="#43302A">Genesis 8</text>
@@ -61,7 +85,7 @@
           </svg>
         </span>
         <!-- Genesis 9: the same highlight carries on from 9:1 to verse 17 -->
-        <span class="sticker page" style="left: 550px; top: 262px; rotate: 3deg">
+        <span class="sticker page m-bob-b" style="left: 550px; top: 262px; rotate: 3deg">
           <svg viewBox="0 0 150 190">
             <rect x="3" y="3" width="144" height="184" rx="12" fill="#FDF8EE" stroke="#43302A" stroke-width="2.6"/>
             <text x="75" y="30" text-anchor="middle" font-size="17" fill="#43302A">Genesis 9</text>
@@ -74,7 +98,7 @@
           </svg>
         </span>
         <!-- The rainbow of the covenant, over both chapters -->
-        <span class="sticker" style="left: 240px; top: 0px; width: 520px">
+        <span class="sticker m-arc" style="left: 240px; top: 0px; width: 520px">
           <svg viewBox="0 0 350 170">
             <path d="M40 160 A135 135 0 0 1 310 160" fill="none" stroke="#43302A" stroke-width="44"/>
             <path d="M40 160 A135 135 0 0 1 310 160" fill="none" stroke="#E8B3A0" stroke-width="39"/>
@@ -86,7 +110,7 @@
           </svg>
         </span>
         <!-- The dove with its olive leaf -->
-        <span class="sticker" data-art="dove" style="left: 808px; top: 120px; width: 190px; rotate: -6deg"></span>
+        <span class="sticker m-bob-c" data-art="dove" style="left: 808px; top: 120px; width: 190px; rotate: -6deg"></span>
       </div>
 
       <div class="words">
@@ -94,6 +118,9 @@
         <p class="tagline">One passage, across chapters</p>
       </div>
     </div>
+    <script>
+      if (new URLSearchParams(location.search).has('play')) document.documentElement.classList.add('play');
+    </script>
     <script src="art.js"></script>
   </body>
 </html>
