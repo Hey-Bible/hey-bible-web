@@ -104,6 +104,11 @@ describe("mdxToText", () => {
     );
   });
 
+  it("doesn't let a stray < in prose reach a later blockquote line", () => {
+    const source = ["a <b and c", "", "> John 3:16 • NKJV", "", 'x <word y="z"', "", "> quote"].join("\n");
+    expect(mdxToText(source)).toBe(source);
+  });
+
   it("leaves tags and links inside inline code alone", () => {
     expect(mdxToText("Use `<video>` or ``<book> `x` <chapter>``, not <b>bold</b>, and `[x](/kept)`.")).toBe(
       "Use `<video>` or ``<book> `x` <chapter>``, not bold, and `[x](/kept)`.",

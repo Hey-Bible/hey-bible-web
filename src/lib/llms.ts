@@ -87,15 +87,37 @@ function absolute(path: string): string {
   return path.startsWith("/") ? `${SITE}${path}` : path;
 }
 
+const VALUE = String.raw`(?:"[^"]*"|'[^']*'|\{[^{}]*\})`;
+const ATTRIBUTE = String.raw`(?:[\w:.-]+(?:=${VALUE})?|\{[^{}]*\})`;
+/** Whitespace inside a tag: at most one line break, since a tag never holds a blank line. */
+const GAP = String.raw`[ \t]*\n?[ \t]*`;
+const SPACE = String.raw`(?:[ \t]+|[ \t]*\n[ \t]*)`;
+
+/**
+ * An opening or closing tag named by `name`. On one line anything up to the
+ * next `>` counts. A tag may only span lines when what follows its name is
+ * shaped like attributes, at least one of them `name="value"`, with no blank
+ * line inside, so a stray `<b` in prose can't reach down to a later `> quote`
+ * line and delete what's between.
+ */
+function tagPattern(name: string): string {
+  const oneLine = String.raw`<\/?${name}\b[^<>\n]*>`;
+  const multiLine = String.raw`<${name}\b(?:${SPACE}${ATTRIBUTE})*?${SPACE}[\w:.-]+=${VALUE}(?:${SPACE}${ATTRIBUTE})*${GAP}\/?>`;
+  return `(?:${oneLine}|${multiLine})`;
+}
+
+const VIDEO = new RegExp(String.raw`${tagPattern("video")}(?:\s*<\/video>)?`, "g");
+const TAG = new RegExp(tagPattern("[A-Za-z][\\w.:-]*"), "g");
+
 /** Rewrites prose: names videos, drops other markup, makes site links absolute. */
 function cleanProse(text: string): string {
   return text
-    .replace(/<video\b[^<>]*>(?:\s*<\/video>)?/g, (tag) => {
+    .replace(VIDEO, (tag) => {
       const label = attribute(tag, "aria-label");
       const src = attribute(tag, "src");
       return `[Video${label ? `: ${label}` : ""}]${src ? `(${absolute(src)})` : ""}`;
     })
-    .replace(/<\/?[A-Za-z][^<>]*>/g, "")
+    .replace(TAG, "")
     .replace(/\]\((\/[^)\s]*)/g, (_m, path: string) => `](${absolute(path)}`);
 }
 
