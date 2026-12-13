@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, existsSync, readdirSync } from "fs";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { join } from "path";
+import { blogSchema } from "../src/lib/blog-schema";
+import { feedItems as selectFeedItems } from "../src/lib/feed";
 
 const dist = join(import.meta.dirname, "..", "dist");
 
@@ -206,6 +208,8 @@ describe("Static build output", () => {
           title: field("title")!,
           pubDate: new Date(field("pubDate")!),
           draft: field("draft") === "true",
+          // Posts write tags as JSON-style arrays: tags: ["Update", "Feature"]
+          tags: JSON.parse(frontmatter.match(/^tags:\s*(\[.*\])\s*$/m)?.[1] ?? "[]") as string[],
         };
       });
     const published = posts.filter((post) => !post.draft);
@@ -235,16 +239,26 @@ describe("Static build output", () => {
       expect(first.link).toBe(`https://heybible.org/blog/${newest.slug}/`);
       expect(new Date(first.pubDate as string).valueOf()).toBe(newest.pubDate.valueOf());
       expect(first.description).toBeTruthy();
-      expect(first.category).toEqual(expect.arrayContaining(["Update"]));
+      expect(first.category ?? []).toEqual(newest.tags);
     });
 
-    it("has one item per published post and leaves drafts out", () => {
-      const items = feedItems();
-      expect(items).toHaveLength(published.length);
-      const titles = items.map((item) => item.title);
-      for (const draft of posts.filter((post) => post.draft)) {
-        expect(titles).not.toContain(draft.title);
-      }
+    it("has one item per published post", () => {
+      expect(feedItems()).toHaveLength(published.length);
+    });
+
+    it("leaves drafts out", () => {
+      // The blog has no draft to check the built feed against, so hand one to
+      // the code that picks the feed's items.
+      const post = (id: string, pubDate: string, draft = false) => ({
+        id,
+        data: blogSchema.parse({ title: id, description: id, pubDate, draft }),
+      });
+      const items = selectFeedItems([
+        post("older", "2026-01-01"),
+        post("unpublished", "2026-12-01", true),
+        post("newer", "2026-06-01"),
+      ]);
+      expect(items.map((item) => item.link)).toEqual(["/blog/newer/", "/blog/older/"]);
     });
 
     it("is advertised in the head of every page and linked from the blog index", () => {
