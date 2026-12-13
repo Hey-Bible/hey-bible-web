@@ -87,13 +87,43 @@ function absolute(path: string): string {
   return path.startsWith("/") ? `${SITE}${path}` : path;
 }
 
+/** Rewrites prose: names videos, drops other markup, makes site links absolute. */
+function cleanProse(text: string): string {
+  return text
+    .replace(/<video\b[^<>]*>(?:\s*<\/video>)?/g, (tag) => {
+      const label = attribute(tag, "aria-label");
+      const src = attribute(tag, "src");
+      return `[Video${label ? `: ${label}` : ""}]${src ? `(${absolute(src)})` : ""}`;
+    })
+    .replace(/<\/?[A-Za-z][^<>]*>/g, "")
+    .replace(/\]\((\/[^)\s]*)/g, (_m, path: string) => `](${absolute(path)}`);
+}
+
+/**
+ * A run of prose lines, rewritten as one piece so a tag whose attributes span
+ * several lines is still matched. Inline code spans (`...`, ``...``) are left
+ * exactly as written.
+ */
+function cleanProseBlock(lines: string[]): string[] {
+  const kept = lines.filter(
+    (line) => !/^(import|export)\s.*\sfrom\s/.test(line) && !/^export\s+(const|default|function)\s/.test(line),
+  );
+  return kept
+    .join("\n")
+    .split(/((`+)[^\n]*?\2)/)
+    .map((part, i) => (i % 3 === 0 ? cleanProse(part) : i % 3 === 1 ? part : ""))
+    .join("")
+    .split("\n");
+}
+
 /**
  * A post's MDX source as Markdown that reads on its own: site-relative links
  * made absolute, a <video> replaced by a line naming it, and any other markup
- * dropped. Code blocks are left exactly as written.
+ * dropped. Code blocks and inline code are left exactly as written.
  */
 export function mdxToText(source: string): string {
   const out: string[] = [];
+  let prose: string[] = [];
   let fence: string | null = null;
   for (const line of source.split("\n")) {
     const marker = line.match(/^\s*(```+|~~~+)/)?.[1];
@@ -103,22 +133,15 @@ export function mdxToText(source: string): string {
       continue;
     }
     if (marker) {
+      out.push(...cleanProseBlock(prose));
+      prose = [];
       fence = marker;
       out.push(line);
       continue;
     }
-    if (/^(import|export)\s.*\sfrom\s/.test(line) || /^export\s+(const|default|function)\s/.test(line)) continue;
-    out.push(
-      line
-        .replace(/<video\b[^>]*>(?:\s*<\/video>)?/g, (tag) => {
-          const label = attribute(tag, "aria-label");
-          const src = attribute(tag, "src");
-          return `[Video${label ? `: ${label}` : ""}]${src ? `(${absolute(src)})` : ""}`;
-        })
-        .replace(/<\/?[A-Za-z][^>]*>/g, "")
-        .replace(/\]\((\/[^)\s]*)/g, (_m, path: string) => `](${absolute(path)}`),
-    );
+    prose.push(line);
   }
+  out.push(...cleanProseBlock(prose));
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 

@@ -85,6 +85,31 @@ describe("mdxToText", () => {
     ).toBe("[Video: An oak in a meadow.](https://heybible.org/video/a.mp4)");
   });
 
+  it("names a video whose attributes are spread over several lines", () => {
+    const source = [
+      "Before.",
+      "",
+      "<video",
+      '  src="/video/a.mp4"',
+      "  autoplay",
+      '  aria-label="An oak in a meadow."',
+      "></video>",
+      "",
+      "<div",
+      '  class="note"',
+      ">After.</div>",
+    ].join("\n");
+    expect(mdxToText(source)).toBe(
+      ["Before.", "", "[Video: An oak in a meadow.](https://heybible.org/video/a.mp4)", "", "After."].join("\n"),
+    );
+  });
+
+  it("leaves tags and links inside inline code alone", () => {
+    expect(mdxToText("Use `<video>` or ``<book> `x` <chapter>``, not <b>bold</b>, and `[x](/kept)`.")).toBe(
+      "Use `<video>` or ``<book> `x` <chapter>``, not bold, and `[x](/kept)`.",
+    );
+  });
+
   it("drops MDX imports and markup, but leaves code blocks as written", () => {
     const source = [
       'import Thing from "../components/Thing.astro";',
