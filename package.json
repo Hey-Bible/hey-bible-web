@@ -30,12 +30,14 @@
   "homepage": "https://github.com/bobbyg603/hey-bible-web#readme",
   "dependencies": {
     "@astrojs/mdx": "^4.3.0",
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.1",
     "astro": "^5.7.10"
   },
   "devDependencies": {
     "@playwright/test": "^1.52.0",
     "@tailwindcss/vite": "^4.1.4",
+    "fast-xml-parser": "^5.12.1",
     "tailwindcss": "^4.1.4",
     "vitest": "^3.1.1"
   }
