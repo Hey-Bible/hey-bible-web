@@ -467,12 +467,11 @@ h2 { font-size: 1.6rem; }
 }
 
 /* ═══════════════════════════════════════════
-   SOCIAL ICONS
-   The icons are black SVGs, so a filter tints them: warm ink by day, cream at
-   night.
+   SOCIAL STICKERS (SocialLinks.astro)
    ═══════════════════════════════════════════ */
 
-/* Social stickers (SocialLinks.astro): each lifts a little under the pointer */
+/* Each sticker lifts a little under the pointer. It opts out of the global
+   a:hover fade so the pastel fill and white edge stay solid while it lifts. */
 .social-link {
   display: inline-flex;
   border-radius: 50%;
@@ -480,6 +479,7 @@ h2 { font-size: 1.6rem; }
 }
 
 .social-link:hover {
+  opacity: 1;
   transform: translateY(-2px) scale(1.08);
 }
 
