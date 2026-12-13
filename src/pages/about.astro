@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LogoMark from '../components/LogoMark.astro';
+import SocialLinks from '../components/SocialLinks.astro';
 ---
 
 <BaseLayout
@@ -39,19 +40,6 @@ import LogoMark from '../components/LogoMark.astro';
       </p>
     </div>
 
-    <div class="flex gap-6 mt-8">
-      <a href="https://www.facebook.com/heybibleapp/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-        <img src="/img/facebook-brands-solid.svg" alt="Facebook" class="social-icon" />
-      </a>
-      <a href="https://instagram.com/heybibleapp" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-        <img src="/img/instagram-brands-solid.svg" alt="Instagram" class="social-icon" />
-      </a>
-      <a href="https://x.com/heybibleapp" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
-        <img src="/img/x-brands-solid.svg" alt="X (Twitter)" class="social-icon" />
-      </a>
-      <a href="https://github.com/hey-bible" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-        <img src="/img/github-brands-solid.svg" alt="GitHub" class="social-icon" />
-      </a>
-    </div>
+    <SocialLinks github size={44} class="mt-8 gap-6" />
   </div>
 </BaseLayout>

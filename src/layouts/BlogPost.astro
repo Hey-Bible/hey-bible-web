@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import PostMedia from '../components/PostMedia.astro';
+import SocialLinks from '../components/SocialLinks.astro';
 
 interface Props {
   title: string;
@@ -58,8 +59,12 @@ const { title, description, pubDate, updatedDate, author, heroImage, heroImageDa
         <div class="blog-prose">
           <slot />
         </div>
-        <div class="mt-12 pt-6" style={`border-top: 1px solid var(--color-retro-secondary);`}>
+        <div class="post-footer mt-12 pt-6 flex flex-wrap items-center justify-between gap-4" style={`border-top: 1px solid var(--color-retro-secondary);`}>
           <a href="/blog" class="glow-hover font-bold">&larr; Back to Blog</a>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="text-sm font-bold">Follow Hey Bible</span>
+            <SocialLinks size={32} class="gap-3" />
+          </div>
         </div>
       </div>
     </div>

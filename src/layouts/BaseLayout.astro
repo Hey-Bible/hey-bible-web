@@ -1,5 +1,6 @@
 ---
 import { APP_STORE_URL, PLAY_STORE_URL } from '../lib/stores';
+import { SOCIAL_PROFILES } from '../lib/social';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { publicVideoSize } from '../lib/mp4';
@@ -120,7 +121,8 @@ const isHomepage = Astro.url.pathname === '/';
           "name": "Working Dev's Hero LLC",
           "url": "https://workingdevshero.com"
         },
-        "installUrl": [APP_STORE_URL, PLAY_STORE_URL]
+        "installUrl": [APP_STORE_URL, PLAY_STORE_URL],
+        "sameAs": SOCIAL_PROFILES.map((profile) => profile.url)
       })} />
     )}
     <script is:inline>
