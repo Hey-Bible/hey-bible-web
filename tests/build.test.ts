@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync, existsSync } from "fs";
+import { readFileSync, existsSync, readdirSync } from "fs";
+import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { join } from "path";
+import { blogSchema } from "../src/lib/blog-schema";
+import { feedItems as selectFeedItems } from "../src/lib/feed";
 
 const dist = join(import.meta.dirname, "..", "dist");
 
@@ -187,6 +190,84 @@ describe("Static build output", () => {
     it("tag page renders for Update tag", () => {
       const html = readPage("blog/tag/update/index.html");
       expect(html).toContain("Update");
+    });
+  });
+
+  describe("RSS feed", () => {
+    const blogDir = join(import.meta.dirname, "..", "src", "content", "blog");
+    // The posts as written, read straight from their frontmatter.
+    const posts = readdirSync(blogDir)
+      .filter((file) => /\.mdx?$/.test(file))
+      .map((file) => {
+        const source = readFileSync(join(blogDir, file), "utf-8");
+        const frontmatter = source.match(/^---\n([\s\S]*?)\n---/)![1];
+        const field = (name: string) =>
+          frontmatter.match(new RegExp(`^${name}:\\s*"?(.*?)"?\\s*$`, "m"))?.[1];
+        return {
+          slug: file.replace(/\.mdx?$/, ""),
+          title: field("title")!,
+          pubDate: new Date(field("pubDate")!),
+          draft: field("draft") === "true",
+          // Posts write tags as JSON-style arrays: tags: ["Update", "Feature"]
+          tags: JSON.parse(frontmatter.match(/^tags:\s*(\[.*\])\s*$/m)?.[1] ?? "[]") as string[],
+        };
+      });
+    const published = posts.filter((post) => !post.draft);
+    const newest = [...published].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf())[0];
+
+    function feedItems() {
+      const xml = readPage("rss.xml");
+      const items = new XMLParser({ isArray: (name) => name === "item" || name === "category" })
+        .parse(xml).rss.channel.item as Array<Record<string, unknown>>;
+      return items;
+    }
+
+    it("is served at /rss.xml and is well-formed XML", () => {
+      expect(existsSync(join(dist, "rss.xml"))).toBe(true);
+      expect(XMLValidator.validate(readPage("rss.xml"))).toBe(true);
+    });
+
+    it("names the blog and links to the site", () => {
+      const channel = new XMLParser().parse(readPage("rss.xml")).rss.channel;
+      expect(channel.title).toBe("Hey Bible Blog");
+      expect(channel.link).toMatch(/^https:\/\/heybible\.org\/?$/);
+    });
+
+    it("lists the newest post first, with its link, date, description and tags", () => {
+      const [first] = feedItems();
+      expect(first.title).toBe(newest.title);
+      expect(first.link).toBe(`https://heybible.org/blog/${newest.slug}/`);
+      expect(new Date(first.pubDate as string).valueOf()).toBe(newest.pubDate.valueOf());
+      expect(first.description).toBeTruthy();
+      expect(first.category ?? []).toEqual(newest.tags);
+    });
+
+    it("has one item per published post", () => {
+      expect(feedItems()).toHaveLength(published.length);
+    });
+
+    it("leaves drafts out", () => {
+      // The blog has no draft to check the built feed against, so hand one to
+      // the code that picks the feed's items.
+      const post = (id: string, pubDate: string, draft = false) => ({
+        id,
+        data: blogSchema.parse({ title: id, description: id, pubDate, draft }),
+      });
+      const items = selectFeedItems([
+        post("older", "2026-01-01"),
+        post("unpublished", "2026-12-01", true),
+        post("newer", "2026-06-01"),
+      ]);
+      expect(items.map((item) => item.link)).toEqual(["/blog/newer/", "/blog/older/"]);
+    });
+
+    it("is advertised in the head of every page and linked from the blog index", () => {
+      const alternate =
+        '<link rel="alternate" type="application/rss+xml" title="Hey Bible Blog" href="/rss.xml">';
+      for (const page of ["index.html", "blog/index.html", "blog/welcome/index.html", "about/index.html"]) {
+        expect(readPage(page), page).toContain(alternate);
+      }
+      expect(readPage("blog/index.html")).toMatch(/<a href="\/rss\.xml"[^>]*>[^<]*RSS[^<]*<\/a>/);
     });
   });
 

@@ -16,7 +16,10 @@ const allTags = [...new Set(allPosts.flatMap(post => post.data.tags))];
 >
   <div class="max-w-5xl mx-auto px-4 pt-4 pb-12">
     <h1 class="text-3xl md:text-4xl font-extrabold mb-2">Hey Bible Blog</h1>
-    <p class="text-center text-lg text-soft mb-8">News, updates, and tutorials from our team.</p>
+    <p class="text-center text-lg text-soft mb-2">News, updates, and tutorials from our team.</p>
+    <p class="text-center text-sm text-soft mb-8">
+      <a href="/rss.xml">Follow the blog with RSS</a>
+    </p>
 
     {allTags.length > 0 && (
       <div class="flex flex-wrap justify-center gap-2 mb-10">
