@@ -185,7 +185,7 @@ describe("Brand images", () => {
     expect(bytes.indexOf("moov")).toBeLessThan(bytes.indexOf("mdat"));
     expect(bytes.length).toBeLessThan(5_000_000);
     const wrangler = readFileSync(join(root, "wrangler.jsonc"), "utf-8");
-    expect(wrangler).toMatch(/"run_worker_first":\s*\["\/video\/\*"\]/);
+    expect(wrangler).toMatch(/"run_worker_first":\s*\[[^\]]*"\/video\/\*"/);
     // The before and after pictures are frames of that clip, as JPEGs
     for (const name of ["daily-verse-videos-before.jpg", "daily-verse-videos-card.jpg"]) {
       const picture = readFileSync(join(root, "public/img/blog", name));

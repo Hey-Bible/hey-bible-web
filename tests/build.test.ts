@@ -740,4 +740,56 @@ describe("Static build output", () => {
       expect(html).toContain('name="robots" content="noindex"');
     });
   });
+
+  describe("Analytics", () => {
+    const htmlPages = (dir: string): string[] =>
+      readdirSync(join(dist, dir), { withFileTypes: true }).flatMap((entry) => {
+        const path = join(dir, entry.name);
+        if (entry.isDirectory()) return htmlPages(path);
+        return entry.name.endsWith(".html") ? [path] : [];
+      });
+
+    /** The page's own module scripts, by address. */
+    const moduleScripts = (html: string) =>
+      [...html.matchAll(/<script type="module" src="([^"]+)"/g)].map((match) => match[1]);
+
+    it("loads the PostHog starter on every page", () => {
+      const pages = htmlPages("");
+      expect(pages.length).toBeGreaterThan(20);
+      const starters = new Set<string>();
+      for (const page of pages) {
+        const starter = moduleScripts(readPage(page)).filter((src) =>
+          readFileSync(join(dist, src), "utf-8").includes("phc_Aw3Xr2sR8jCB7BNQKX8eaazkbciVCXgvMFSkAnFX4Nj6"),
+        );
+        expect(starter, page).toHaveLength(1);
+        starters.add(starter[0]);
+      }
+      // One file, shared and cached across the site
+      expect(starters.size).toBe(1);
+    });
+
+    it("is named in the privacy policy as cookieless, for all three sites", () => {
+      const text = readPage("privacy/index.html").replace(/\s+/g, " ");
+      expect(text).toContain("<strong>PostHog</strong> — cookieless usage analytics for our websites");
+      expect(text).toContain("It is cookieless: it sets no cookies and stores nothing in Your browser.");
+      // The Worker forwards the visitor's IP, so the policy must not claim PostHog never keeps it
+      expect(text).toContain("PostHog receives Your IP address with each visit.");
+      for (const site of ["heybible.org", "podcast.heybible.org", "docs.heybible.app"]) expect(text).toContain(site);
+      expect(text).toContain('href="https://posthog.com/privacy"');
+      expect(text).toContain("Last updated: December 14, 2026");
+    });
+
+    it("checks the host before it loads posthog-js, and sends to /ingest", () => {
+      const src = moduleScripts(readPage("index.html")).find((path) =>
+        readFileSync(join(dist, path), "utf-8").includes("phc_"),
+      )!;
+      const starter = readFileSync(join(dist, src), "utf-8");
+      expect(starter).toContain('"heybible.org"');
+      expect(starter).toContain('api_host:"/ingest"');
+      expect(starter).toContain('cookieless_mode:"always"');
+      // posthog-js itself is a separate file, fetched only on heybible.org
+      expect(starter).toMatch(/import\("\.\/[^"]+\.js"\)/);
+      expect(starter.length).toBeLessThan(5000);
+    });
+  });
 });

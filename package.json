@@ -32,7 +32,8 @@
     "@astrojs/mdx": "^4.3.0",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.1",
-    "astro": "^5.7.10"
+    "astro": "^5.7.10",
+    "posthog-js": "^1.460.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.52.0",
