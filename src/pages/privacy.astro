@@ -279,12 +279,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               and generated images) are stored on Supabase infrastructure. See
               <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase's privacy
                   policy</a>.</li>
-          <li><strong>PostHog</strong> — anonymous usage analytics for our websites, heybible.org,
+          <li><strong>PostHog</strong> — cookieless usage analytics for our websites, heybible.org,
               podcast.heybible.org (also at ✝.fm) and docs.heybible.app: which pages are visited, which site linked to
               them, and which links and buttons are clicked. It is cookieless: it sets no cookies and
-              stores nothing in Your browser. To count unique visitors, PostHog's servers combine Your IP
-              address and browser details with a random value that is replaced every day, and keep the
-              result, not Your IP address. We do not use it to identify You. See
+              stores nothing in Your browser. PostHog receives Your IP address with each visit. To count
+              unique visitors, its servers combine Your IP address and browser details with a random value
+              that is replaced every day, and it may use Your IP address to estimate Your approximate
+              location (country and city) and keep it with the visit's analytics data. We do not use it to
+              identify You. See
               <a href="https://posthog.com/privacy" target="_blank" rel="noopener">PostHog's privacy
                   policy</a>.</li>
       </ul>

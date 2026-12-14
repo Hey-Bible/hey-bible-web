@@ -143,6 +143,13 @@ test.describe("Analytics", () => {
         expect(properties.$process_person_profile).toBe(false);
       }
 
+      // The site reads no feature flags, so it never asks PostHog to evaluate them.
+      // posthog-js would ask a few milliseconds after its remote config arrives.
+      const paths = () => ingest.map((request) => new URL(request.url()).pathname);
+      await expect.poll(paths).toContainEqual(expect.stringMatching(/^\/ingest\/array\/.+\/config$/));
+      await page.waitForTimeout(1000);
+      expect(paths().filter((path) => path.startsWith("/ingest/flags"))).toEqual([]);
+
       expect(await context.cookies()).toEqual([]);
       const stored = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]);
       expect(stored.filter((key) => /ph_|posthog/i.test(key))).toEqual([]);

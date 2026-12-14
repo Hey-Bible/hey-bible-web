@@ -41,6 +41,14 @@ describe("startAnalytics", () => {
     expect(posthog.init).toHaveBeenCalledWith(POSTHOG_KEY, POSTHOG_CONFIG);
   });
 
+  it("resolves to false, not a rejection, when posthog-js fails to load", async () => {
+    const load = vi.fn(async () => {
+      throw new TypeError("Failed to fetch dynamically imported module");
+    });
+    await expect(startAnalytics(PRODUCTION_HOST, load)).resolves.toBe(false);
+    expect(load).toHaveBeenCalledOnce();
+  });
+
   it("does not even load posthog-js on another host", async () => {
     const { posthog, load } = fakePostHog();
     await expect(startAnalytics("localhost", load)).resolves.toBe(false);
@@ -70,11 +78,12 @@ describe("PostHog config", () => {
     expect(POSTHOG_CONFIG.autocapture).toBe(true);
   });
 
-  it("keeps session replay, surveys and heatmaps off", () => {
+  it("keeps session replay, surveys, heatmaps and feature flags off", () => {
     expect(POSTHOG_CONFIG.disable_session_recording).toBe(true);
     expect(POSTHOG_CONFIG.disable_surveys).toBe(true);
     expect(POSTHOG_CONFIG.capture_heatmaps).toBe(false);
     expect(POSTHOG_CONFIG.capture_dead_clicks).toBe(false);
+    expect(POSTHOG_CONFIG.advanced_disable_feature_flags).toBe(true);
   });
 
   it("is never told who a visitor is", () => {

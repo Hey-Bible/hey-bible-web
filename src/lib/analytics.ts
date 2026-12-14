@@ -39,6 +39,9 @@ export const POSTHOG_CONFIG = {
   disable_surveys: true,
   capture_heatmaps: false,
   capture_dead_clicks: false,
+  // The site reads no feature flags, so skip the /flags request on every page. The project is
+  // shared with the app, which may define flags. Remote config (/ingest/array/) still loads.
+  advanced_disable_feature_flags: true,
 } satisfies Partial<PostHogConfig>;
 
 export function shouldCapture(hostname: string): boolean {
@@ -57,7 +60,14 @@ export async function startAnalytics(
   load: LoadPostHog = () => import('posthog-js'),
 ): Promise<boolean> {
   if (!shouldCapture(hostname)) return false;
-  const { default: posthog } = await load();
+  // Ad blockers, a lost connection or a chunk gone stale after a deploy can stop
+  // posthog-js loading. That only means no analytics, so don't throw.
+  let posthog: Pick<PostHog, 'init'>;
+  try {
+    ({ default: posthog } = await load());
+  } catch {
+    return false;
+  }
   posthog.init(POSTHOG_KEY, POSTHOG_CONFIG);
   return true;
 }

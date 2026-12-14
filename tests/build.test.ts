@@ -768,10 +768,12 @@ describe("Static build output", () => {
       expect(starters.size).toBe(1);
     });
 
-    it("is named in the privacy policy as cookieless and anonymous, for all three sites", () => {
+    it("is named in the privacy policy as cookieless, for all three sites", () => {
       const text = readPage("privacy/index.html").replace(/\s+/g, " ");
-      expect(text).toContain("<strong>PostHog</strong> — anonymous usage analytics for our websites");
+      expect(text).toContain("<strong>PostHog</strong> — cookieless usage analytics for our websites");
       expect(text).toContain("It is cookieless: it sets no cookies and stores nothing in Your browser.");
+      // The Worker forwards the visitor's IP, so the policy must not claim PostHog never keeps it
+      expect(text).toContain("PostHog receives Your IP address with each visit.");
       for (const site of ["heybible.org", "podcast.heybible.org", "docs.heybible.app"]) expect(text).toContain(site);
       expect(text).toContain('href="https://posthog.com/privacy"');
       expect(text).toContain("Last updated: December 14, 2026");

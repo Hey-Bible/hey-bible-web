@@ -23,8 +23,10 @@ If you have any questions or feedback, please fill out [this form](https://app.y
 ## Analytics
 
 heybible.org sends page views, page leaves and clicks to PostHog (the "Hey Bible" project, US
-cloud), from `src/lib/analytics.ts`. It is cookieless and anonymous: nothing is stored in the
-browser and no visitor is identified, so there is no consent banner. Only `heybible.org` sends
+cloud), from `src/lib/analytics.ts`. It is cookieless: nothing is stored in the browser and no
+visitor is identified, so there is no consent banner. PostHog still receives each visitor's IP
+address (the Worker forwards it for the daily visitor hash) and keeps it on events, with GeoIP,
+unless the project's "Discard client IP data" setting is on; the privacy page says so. Only `heybible.org` sends
 events; local and preview builds don't. The browser sends them to `/ingest` on the site, and the
 Worker (`worker/posthog.ts`) passes them on to PostHog, so ad blockers don't drop them. If the
 analytics change, keep the privacy page (`src/pages/privacy.astro`) in step.
