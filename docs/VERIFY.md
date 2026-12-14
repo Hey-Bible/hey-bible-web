@@ -22,8 +22,9 @@ Serve the site with `wrangler dev`, not `astro preview`. Only Wrangler applies t
 
 - `not_found_handling: "404-page"`: an unknown path gets `dist/404.html` with status 404.
   `astro preview` does the same, so a 404 is correct under either server.
-- `run_worker_first: ["/video/*"]`: `worker/index.ts` answers Range requests for the videos with
-  `206 Partial Content`. `astro preview` never runs the Worker.
+- `run_worker_first: ["/video/*", "/ingest/*"]`: `worker/index.ts` answers Range requests for the
+  videos with `206 Partial Content`, and forwards `/ingest/*` to PostHog (`worker/posthog.ts`).
+  `astro preview` never runs the Worker.
 - A page address without a trailing slash, such as `/features`, redirects with `307` to
   `/features/`, as it does in production. `astro preview` does not redirect.
 
@@ -49,6 +50,12 @@ looks like. It is also the server the Playwright tests in `tests/e2e` start.
   `/download` (the only one passing `asyncFonts` to BaseLayout) stalls before it paints and its
   theme script runs late. Abort or stub those requests, as `tests/e2e/download.spec.ts` does,
   rather than report the stall as a regression.
+- PostHog analytics (`src/lib/analytics.ts`) start only when the page's host is `heybible.org`, so
+  nothing is sent from `localhost` or a preview URL, and posthog-js is not even downloaded there.
+  That is expected, not a bug. `tests/e2e/analytics.spec.ts` shows how to see it start: it serves
+  the build as `https://heybible.org` with `page.route` and answers `/ingest` itself. Don't send
+  events through `wrangler dev` to the real `/ingest` proxy: they land in the live PostHog project.
+  Fetching `/ingest/static/array.js` through it is harmless and shows the proxy works.
 - The HTML sources in `brand/` are not served, but `npm run brand` renders them into `public/`
   (`public/img/og-*.png`, `screenshots/`, `blog/`, `favicons/`), and those files can be checked in
   the browser. `npm run brand` needs zsh and ImageMagick 7; ffmpeg is only needed for
