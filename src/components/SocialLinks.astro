@@ -30,7 +30,8 @@ const TINT: Record<Icon, string> = {
   threads: '#F5E3BB',
   instagram: '#F6DDD2',
   facebook: '#CFE3EC',
-  x: '#DCE5D0',
+  x: '#F5E3BB',
+  spotify: '#DCE5D0',
   github: '#F5E3BB',
 };
 ---
@@ -82,6 +83,13 @@ const TINT: Record<Icon, string> = {
               <>
                 <path d="M32 14 L16.5 34" fill="none" stroke={INK} stroke-width="2.6" stroke-linecap="round" />
                 <path d="M14.5 14 h6 l13 20 h-6 z" fill={CREAM} stroke={INK} stroke-width="2.2" stroke-linejoin="round" />
+              </>
+            )}
+            {icon === 'spotify' && (
+              <>
+                <path d="M14.5 19.5 q9.5 -4 19 1" fill="none" stroke={INK} stroke-width="3.2" stroke-linecap="round" />
+                <path d="M16 25.5 q8 -3.2 16 0.8" fill="none" stroke={INK} stroke-width="2.9" stroke-linecap="round" />
+                <path d="M17.5 31 q6.5 -2.4 13 0.6" fill="none" stroke={INK} stroke-width="2.6" stroke-linecap="round" />
               </>
             )}
             {icon === 'github' && (

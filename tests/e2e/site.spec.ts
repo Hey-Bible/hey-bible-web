@@ -105,14 +105,15 @@ test.describe("Social links (Issue #54)", () => {
     "https://instagram.com/heybibleapp",
     "https://www.facebook.com/heybibleapp/",
     "https://x.com/heybibleapp",
+    "https://open.spotify.com/show/6JgfHjRJOmbDLK0gIszuHn",
   ];
 
   for (const width of [375, 1280]) {
-    test(`the footer shows all six profiles at ${width}px`, async ({ page }) => {
+    test(`the footer shows all seven profiles at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
       const links = page.locator("footer a.social-link");
-      await expect(links).toHaveCount(6);
+      await expect(links).toHaveCount(7);
       for (let i = 0; i < EXPECTED.length; i++) {
         await expect(links.nth(i)).toBeVisible();
         await expect(links.nth(i)).toHaveAttribute("href", EXPECTED[i]);
@@ -122,7 +123,7 @@ test.describe("Social links (Issue #54)", () => {
 
   test("the footer profiles have accessible names", async ({ page }) => {
     await page.goto("/");
-    for (const name of ["YouTube", "TikTok", "Threads", "Instagram", "Facebook", "X"]) {
+    for (const name of ["YouTube", "TikTok", "Threads", "Instagram", "Facebook", "X", "Spotify"]) {
       await expect(page.locator("footer").getByRole("link", { name: `Hey Bible on ${name}`, exact: true })).toBeVisible();
     }
   });

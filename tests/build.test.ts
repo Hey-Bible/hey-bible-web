@@ -113,17 +113,18 @@ describe("Static build output", () => {
       "https://instagram.com/heybibleapp",
       "https://www.facebook.com/heybibleapp/",
       "https://x.com/heybibleapp",
+      "https://open.spotify.com/show/6JgfHjRJOmbDLK0gIszuHn",
     ];
 
     const footer = (html: string) => html.slice(html.lastIndexOf("<footer"));
     const socialHrefs = (html: string) =>
       [...html.matchAll(/<a href="([^"]+)"[^>]*class="social-link"/g)].map((m) => m[1]);
 
-    it("keeps all six profiles in one shared list", () => {
+    it("keeps all seven profiles in one shared list", () => {
       expect(SOCIAL_PROFILES.map((p) => p.url)).toEqual(EXPECTED);
     });
 
-    it("links all six profiles in the site-wide footer on every page", () => {
+    it("links all seven profiles in the site-wide footer on every page", () => {
       for (const page of ["index.html", "about/index.html", "blog/index.html", "blog/welcome/index.html", "404.html"]) {
         expect(socialHrefs(footer(readPage(page))), page).toEqual(EXPECTED);
       }
@@ -142,17 +143,17 @@ describe("Static build output", () => {
 
     it("draws each profile as a sticker, not a stock brand icon", () => {
       const html = footer(readPage("index.html"));
-      expect((html.match(/<span class="sticker-art"[^>]*aria-hidden="true"/g) || []).length).toBe(6);
+      expect((html.match(/<span class="sticker-art"[^>]*aria-hidden="true"/g) || []).length).toBe(7);
       expect(html).not.toContain("brands-solid.svg");
     });
 
-    it("links the six profiles and GitHub on /about", () => {
+    it("links the seven profiles and GitHub on /about", () => {
       const html = readPage("about/index.html");
       const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
       expect(socialHrefs(main)).toEqual([...EXPECTED, GITHUB_URL]);
     });
 
-    it("links the six profiles in the footer of every blog post", () => {
+    it("links the seven profiles in the footer of every blog post", () => {
       for (const post of ["welcome", "a-new-look", "meet-moses", "passages-across-chapters"]) {
         const html = readPage(`blog/${post}/index.html`);
         const article = html.slice(html.indexOf("<article"), html.indexOf("</article>"));
