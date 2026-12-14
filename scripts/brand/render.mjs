@@ -100,6 +100,7 @@ export const jobs = [
   ['brand/store/feature-graphic.html', 1024, 500, 'brand/store/play/feature-graphic-1024x500.png'],
   ['brand/blog-sticker-look-hero.html', 1600, 900, 'public/img/blog/a-new-look-hero.png'],
   ['brand/blog-passages-hero.html', 1600, 900, 'public/img/blog/passages-across-chapters-hero.png'],
+  ['brand/blog-translations-hero.html', 1600, 900, 'public/img/blog/newest-bible-translations-hero.png'],
   // The same hero for the post in dark mode
   ['brand/blog-sticker-look-hero.html?night', 1600, 900, 'public/img/blog/a-new-look-hero-dark.png'],
   [wide, 1080, 1080, 'public/img/blog/a-new-look-verse.png'],
