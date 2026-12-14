@@ -4,6 +4,7 @@ import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { join } from "path";
 import { blogSchema } from "../src/lib/blog-schema";
 import { feedItems as selectFeedItems } from "../src/lib/feed";
+import { SOCIAL_PROFILES, GITHUB_URL } from "../src/lib/social";
 
 const dist = join(import.meta.dirname, "..", "dist");
 
@@ -101,6 +102,70 @@ describe("Static build output", () => {
       const html = readPage("index.html");
       expect(html).not.toContain("position: fixed");
       expect(html).not.toContain("position:fixed");
+    });
+  });
+
+  describe("Social links (Issue #54)", () => {
+    const EXPECTED = [
+      "https://www.youtube.com/@heybibleapp",
+      "https://www.tiktok.com/@heybibleapp",
+      "https://www.threads.com/@heybibleapp",
+      "https://instagram.com/heybibleapp",
+      "https://www.facebook.com/heybibleapp/",
+      "https://x.com/heybibleapp",
+      "https://open.spotify.com/show/6JgfHjRJOmbDLK0gIszuHn",
+    ];
+
+    const footer = (html: string) => html.slice(html.lastIndexOf("<footer"));
+    const socialHrefs = (html: string) =>
+      [...html.matchAll(/<a href="([^"]+)"[^>]*class="social-link"/g)].map((m) => m[1]);
+
+    it("keeps all seven profiles in one shared list", () => {
+      expect(SOCIAL_PROFILES.map((p) => p.url)).toEqual(EXPECTED);
+    });
+
+    it("links all seven profiles in the site-wide footer on every page", () => {
+      for (const page of ["index.html", "about/index.html", "blog/index.html", "blog/welcome/index.html", "404.html"]) {
+        expect(socialHrefs(footer(readPage(page))), page).toEqual(EXPECTED);
+      }
+    });
+
+    it("opens each profile in a new tab with a label that names the network", () => {
+      const html = footer(readPage("index.html"));
+      for (const { label, url } of SOCIAL_PROFILES) {
+        const link = html.match(new RegExp(`<a href="${url.replace(/[.?/]/g, "\\$&")}"[^>]*>`))?.[0];
+        expect(link, url).toBeTruthy();
+        expect(link).toContain('target="_blank"');
+        expect(link).toContain('rel="noopener noreferrer"');
+        expect(link).toContain(`aria-label="Hey Bible on ${label}"`);
+      }
+    });
+
+    it("draws each profile as a sticker, not a stock brand icon", () => {
+      const html = footer(readPage("index.html"));
+      expect((html.match(/<span class="sticker-art"[^>]*aria-hidden="true"/g) || []).length).toBe(7);
+      expect(html).not.toContain("brands-solid.svg");
+    });
+
+    it("links the seven profiles and GitHub on /about", () => {
+      const html = readPage("about/index.html");
+      const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+      expect(socialHrefs(main)).toEqual([...EXPECTED, GITHUB_URL]);
+    });
+
+    it("links the seven profiles in the footer of every blog post", () => {
+      for (const post of ["welcome", "a-new-look", "meet-moses", "passages-across-chapters"]) {
+        const html = readPage(`blog/${post}/index.html`);
+        const article = html.slice(html.indexOf("<article"), html.indexOf("</article>"));
+        expect(article, post).toContain("Follow Hey Bible");
+        expect(socialHrefs(article), post).toEqual(EXPECTED);
+      }
+    });
+
+    it("names the profiles as sameAs in the homepage JSON-LD", () => {
+      const json = readPage("index.html").match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1];
+      expect(json).toBeTruthy();
+      expect(JSON.parse(json!).sameAs).toEqual(EXPECTED);
     });
   });
 

@@ -1,0 +1,109 @@
+---
+// A row of round stickers, one per place Hey Bible posts (src/lib/social.ts).
+// Each is drawn in the Storybook Sticker style: ink outline, pastel fill, cut
+// out with the white edge of `.sticker-art`.
+import { SOCIAL_PROFILES, GITHUB_URL, type SocialNetwork } from '../lib/social';
+
+interface Props {
+  /** Width of each sticker in pixels. */
+  size?: number;
+  /** Add the GitHub organisation after the social profiles (/about). */
+  github?: boolean;
+  /** Spacing between the stickers goes here too, e.g. `gap-4`. */
+  class?: string;
+}
+
+const { size = 36, github = false, class: className } = Astro.props;
+
+type Icon = SocialNetwork | 'github';
+const links: { icon: Icon; label: string; url: string }[] = [
+  ...SOCIAL_PROFILES.map((p) => ({ icon: p.network as Icon, label: p.label, url: p.url })),
+  ...(github ? [{ icon: 'github' as Icon, label: 'GitHub', url: GITHUB_URL }] : []),
+];
+
+const INK = '#5B4636';
+const CREAM = '#FDF8EE';
+const BLUSH = '#E39A8A';
+const TINT: Record<Icon, string> = {
+  youtube: '#F6DDD2',
+  tiktok: '#CFE3EC',
+  threads: '#F5E3BB',
+  instagram: '#F6DDD2',
+  facebook: '#CFE3EC',
+  x: '#F5E3BB',
+  spotify: '#DCE5D0',
+  github: '#F5E3BB',
+};
+---
+
+<ul class:list={['social-links flex flex-wrap items-center justify-center list-none p-0 m-0', className]}>
+  {links.map(({ icon, label, url }) => (
+    <li>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="social-link"
+        aria-label={`Hey Bible on ${label}`}
+        title={label}
+        data-social={icon}
+      >
+        <span class="sticker-art" style={`width: ${size}px;`} aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <circle cx="24" cy="24" r="21" fill={TINT[icon]} stroke={INK} stroke-width="2.6" />
+            {icon === 'youtube' && (
+              <>
+                <rect x="10.5" y="14" width="27" height="20" rx="7" fill={BLUSH} stroke={INK} stroke-width="2.4" />
+                <path d="M21 19 L29.5 24 L21 29 z" fill={CREAM} stroke={INK} stroke-width="2" stroke-linejoin="round" />
+              </>
+            )}
+            {icon === 'tiktok' && (
+              <>
+                <path d="M26 12.5 V29.5 a5.5 5.5 0 1 1 -5.5 -5.5" fill="none" stroke={INK} stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M26 12.5 q1.5 6.5 8.5 7" fill="none" stroke={INK} stroke-width="3.2" stroke-linecap="round" />
+              </>
+            )}
+            {icon === 'threads' && (
+              <path d="M30 21.5 a6 6 0 1 0 0 5 v1.5 a3.5 3.5 0 0 0 7 0 v-4 a13 13 0 1 0 -5 10.2" fill="none" stroke={INK} stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            )}
+            {icon === 'instagram' && (
+              <>
+                <rect x="12.5" y="12.5" width="23" height="23" rx="7" fill={CREAM} stroke={INK} stroke-width="2.4" />
+                <circle cx="24" cy="24" r="5.5" fill={BLUSH} stroke={INK} stroke-width="2.2" />
+                <circle cx="30.5" cy="17.5" r="1.7" fill={INK} />
+              </>
+            )}
+            {icon === 'facebook' && (
+              <>
+                <path d="M26 37 V20 a6 6 0 0 1 6 -6 h2.5" fill="none" stroke={INK} stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M20.5 24.5 h11" fill="none" stroke={INK} stroke-width="3.4" stroke-linecap="round" />
+              </>
+            )}
+            {icon === 'x' && (
+              <>
+                <path d="M32 14 L16.5 34" fill="none" stroke={INK} stroke-width="2.6" stroke-linecap="round" />
+                <path d="M14.5 14 h6 l13 20 h-6 z" fill={CREAM} stroke={INK} stroke-width="2.2" stroke-linejoin="round" />
+              </>
+            )}
+            {icon === 'spotify' && (
+              <>
+                <path d="M14.5 19.5 q9.5 -4 19 1" fill="none" stroke={INK} stroke-width="3.2" stroke-linecap="round" />
+                <path d="M16 25.5 q8 -3.2 16 0.8" fill="none" stroke={INK} stroke-width="2.9" stroke-linecap="round" />
+                <path d="M17.5 31 q6.5 -2.4 13 0.6" fill="none" stroke={INK} stroke-width="2.6" stroke-linecap="round" />
+              </>
+            )}
+            {icon === 'github' && (
+              <>
+                <path d="M14.5 29 c0 -5 1.5 -8 3 -9.5 l-0.5 -6.5 l5.5 3.5 a13 13 0 0 1 3 0 l5.5 -3.5 l-0.5 6.5 c1.5 1.5 3 4.5 3 9.5 c0 4.5 -4 7 -9.5 7 s-9.5 -2.5 -9.5 -7 z" fill={CREAM} stroke={INK} stroke-width="2.4" stroke-linejoin="round" />
+                <path d="M19 27 q2 -2.4 4 0" fill="none" stroke={INK} stroke-width="1.9" stroke-linecap="round" />
+                <path d="M25 27 q2 -2.4 4 0" fill="none" stroke={INK} stroke-width="1.9" stroke-linecap="round" />
+                <circle cx="18" cy="31" r="1.8" fill={BLUSH} opacity="0.85" />
+                <circle cx="30" cy="31" r="1.8" fill={BLUSH} opacity="0.85" />
+              </>
+            )}
+          </svg>
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>

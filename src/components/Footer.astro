@@ -1,4 +1,6 @@
 ---
+import SocialLinks from './SocialLinks.astro';
+
 const links = [
   { href: '/download', label: 'Download', mobileOnly: false },
   { href: '/about', label: 'About', mobileOnly: false },
@@ -16,6 +18,7 @@ const links = [
   style={`background-color: var(--color-retro-surface-bar); border-color: var(--color-retro-secondary);`}
 >
   <nav class="flex flex-col items-center gap-4 px-4">
+    <SocialLinks size={32} class="gap-4" />
     <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
       {links.map(link => (
         <a

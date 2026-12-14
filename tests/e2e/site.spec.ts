@@ -97,6 +97,38 @@ test.describe("Footer mobile (Issue #12)", () => {
   });
 });
 
+test.describe("Social links (Issue #54)", () => {
+  const EXPECTED = [
+    "https://www.youtube.com/@heybibleapp",
+    "https://www.tiktok.com/@heybibleapp",
+    "https://www.threads.com/@heybibleapp",
+    "https://instagram.com/heybibleapp",
+    "https://www.facebook.com/heybibleapp/",
+    "https://x.com/heybibleapp",
+    "https://open.spotify.com/show/6JgfHjRJOmbDLK0gIszuHn",
+  ];
+
+  for (const width of [375, 1280]) {
+    test(`the footer shows all seven profiles at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      const links = page.locator("footer a.social-link");
+      await expect(links).toHaveCount(7);
+      for (let i = 0; i < EXPECTED.length; i++) {
+        await expect(links.nth(i)).toBeVisible();
+        await expect(links.nth(i)).toHaveAttribute("href", EXPECTED[i]);
+      }
+    });
+  }
+
+  test("the footer profiles have accessible names", async ({ page }) => {
+    await page.goto("/");
+    for (const name of ["YouTube", "TikTok", "Threads", "Instagram", "Facebook", "X", "Spotify"]) {
+      await expect(page.locator("footer").getByRole("link", { name: `Hey Bible on ${name}`, exact: true })).toBeVisible();
+    }
+  });
+});
+
 test.describe("Features page (Issue #11)", () => {
   test("all feature cards render", async ({ page }) => {
     await page.goto("/features");

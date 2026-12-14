@@ -467,24 +467,25 @@ h2 { font-size: 1.6rem; }
 }
 
 /* ═══════════════════════════════════════════
-   SOCIAL ICONS
-   The icons are black SVGs, so a filter tints them: warm ink by day, cream at
-   night.
+   SOCIAL STICKERS (SocialLinks.astro)
    ═══════════════════════════════════════════ */
 
-.social-icon {
-  height: 1.8rem;
-  width: auto;
-  filter: invert(18%) sepia(22%) saturate(900%) hue-rotate(335deg) brightness(95%);
-  transition: all 0.2s ease;
+/* Each sticker lifts a little under the pointer. It opts out of the global
+   a:hover fade so the pastel fill and white edge stay solid while it lifts. */
+.social-link {
+  display: inline-flex;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
 }
 
-html[data-theme="dark"] .social-icon {
-  filter: invert(96%) sepia(18%) saturate(420%) hue-rotate(332deg) brightness(98%);
+.social-link:hover {
+  opacity: 1;
+  transform: translateY(-2px) scale(1.08);
 }
 
-.social-icon:hover {
-  transform: translateY(-2px) scale(1.1);
+.social-link:focus-visible {
+  outline: 3px solid var(--color-retro-primary);
+  outline-offset: 4px;
 }
 
 /* ═══════════════════════════════════════════
@@ -731,9 +732,5 @@ html[data-theme="dark"] .only-dark {
 @media (max-width: 480px) {
   .login-button {
     padding: 0.5rem 1.4rem;
-  }
-
-  .social-icon {
-    height: 2rem;
   }
 }
