@@ -776,7 +776,7 @@ describe("Static build output", () => {
       expect(text).toContain("PostHog receives Your IP address with each visit.");
       for (const site of ["heybible.org", "podcast.heybible.org", "docs.heybible.app"]) expect(text).toContain(site);
       expect(text).toContain('href="https://posthog.com/privacy"');
-      expect(text).toContain("Last updated: December 14, 2026");
+      expect(text).toContain("Last updated: December 27, 2026");
     });
 
     it("checks the host before it loads posthog-js, and sends to /ingest", () => {
