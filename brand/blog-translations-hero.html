@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Hero image for the blog post "The newest Bible translations (2026)":
+     1600×900, rendered to public/img/blog/newest-bible-translations-hero.png
+     by `npm run brand`. An open Bible beside a shelf of five books, one for
+     each year the post covers: 2020, 2021, 2023, 2025, and 2027 for the
+     Catholic American Bible that is still to come. The spines carry years
+     only, no translation names. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The newest Bible translations</title>
+    <link rel="stylesheet" href="brand.css" />
+    <style>
+      .canvas {
+        width: 1600px;
+        height: 900px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 56px;
+      }
+      .row { display: flex; align-items: flex-end; gap: 64px; }
+      .sticker { --cut: 9px; }
+      .lockup { --logo: 96px; }
+      .tagline { margin: 0; font-size: 46px; color: var(--soft-ink); }
+      .words { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+      .shelf text { font-family: 'Fredoka', sans-serif; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div class="canvas" id="canvas">
+      <span class="decor" data-art="sprig-rose" style="width: 190px; left: -40px; bottom: -30px; transform: rotate(-24deg)"></span>
+      <span class="decor" data-art="sprig-sage" style="width: 190px; right: -36px; top: -44px; transform: rotate(204deg)"></span>
+      <span class="bit" data-art="sprig-sage" style="left: 226px; top: 300px; width: 76px; rotate: 30deg"></span>
+      <span class="bit" data-art="sprig-rose" style="left: 1380px; top: 620px; width: 76px; rotate: -30deg"></span>
+      <span class="bit" data-art="star" style="left: 176px; top: 150px; width: 38px"></span>
+      <span class="bit" data-art="star" style="left: 1440px; top: 330px; width: 32px; color: var(--sage)"></span>
+      <span class="bit" data-art="star" style="left: 300px; top: 720px; width: 30px; color: var(--rose)"></span>
+      <span class="bit" data-art="star" style="left: 1250px; top: 800px; width: 36px"></span>
+      <span class="bit" data-art="star" style="left: 800px; top: 60px; width: 26px; color: var(--rose)"></span>
+
+      <div class="row">
+        <span class="sticker" data-art="bible" style="width: 250px; rotate: -8deg; margin-bottom: 20px"></span>
+        <!-- Five books on a shelf, one for each year in the post -->
+        <span class="sticker shelf" style="width: 560px; rotate: 2deg">
+          <svg viewBox="0 0 330 230" style="display:block;width:100%;overflow:visible">
+            <rect x="12" y="44" width="52" height="166" rx="8" fill="#A4573E" stroke="#43302A" stroke-width="2.6"/>
+            <path d="M12 66 h52 M12 188 h52" stroke="#E8C277" stroke-width="4"/>
+            <text transform="translate(46 127) rotate(-90)" text-anchor="middle" font-size="26" fill="#FDF8EE">2020</text>
+            <rect x="70" y="24" width="54" height="186" rx="8" fill="#9DB08A" stroke="#43302A" stroke-width="2.6"/>
+            <path d="M70 46 h54 M70 188 h54" stroke="#FDF8EE" stroke-width="4"/>
+            <text transform="translate(106 117) rotate(-90)" text-anchor="middle" font-size="26" fill="#43302A">2021</text>
+            <rect x="130" y="58" width="50" height="152" rx="8" fill="#E8C277" stroke="#43302A" stroke-width="2.6"/>
+            <path d="M130 80 h50 M130 188 h50" stroke="#A4573E" stroke-width="4"/>
+            <text transform="translate(164 134) rotate(-90)" text-anchor="middle" font-size="26" fill="#43302A">2023</text>
+            <rect x="186" y="34" width="56" height="176" rx="8" fill="#BCD9E6" stroke="#43302A" stroke-width="2.6"/>
+            <path d="M186 56 h56 M186 188 h56" stroke="#43302A" stroke-width="3"/>
+            <text transform="translate(223 122) rotate(-90)" text-anchor="middle" font-size="26" fill="#43302A">2025</text>
+            <!-- The book still to come leans on the others -->
+            <g transform="rotate(12 252 210)">
+              <rect x="252" y="50" width="52" height="160" rx="8" fill="#E8B3A0" stroke="#43302A" stroke-width="2.6"/>
+              <path d="M252 72 h52 M252 188 h52" stroke="#FDF8EE" stroke-width="4"/>
+              <text transform="translate(287 130) rotate(-90)" text-anchor="middle" font-size="26" fill="#43302A">2027</text>
+            </g>
+            <rect x="0" y="210" width="330" height="16" rx="6" fill="#C9A98F" stroke="#43302A" stroke-width="2.6"/>
+          </svg>
+        </span>
+        <span class="sticker" data-art="dove" style="width: 170px; rotate: -6deg; margin-bottom: 220px"></span>
+      </div>
+
+      <div class="words">
+        <div class="lockup"><span data-art="mark"></span><span class="wordmark">Hey Bible</span></div>
+        <p class="tagline">The newest Bible translations</p>
+      </div>
+    </div>
+    <script src="art.js"></script>
+  </body>
+</html>

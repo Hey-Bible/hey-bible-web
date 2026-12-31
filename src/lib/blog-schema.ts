@@ -31,6 +31,7 @@ export const blogSchema = z.object({
         "Agents",
         "Developers",
         "Podcast",
+        "Guide",
       ]),
     )
     .default([]),

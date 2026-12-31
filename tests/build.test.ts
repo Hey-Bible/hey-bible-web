@@ -30,6 +30,9 @@ describe("Static build output", () => {
       "blog/give-your-agent-a-bible/index.html",
       "blog/creative-use-cases-hey-bible-skill-cli/index.html",
       "blog/behind-the-scenes-season-2/index.html",
+      "blog/new-translations/index.html",
+      "blog/newest-bible-translations/index.html",
+      "blog/tag/guide/index.html",
       "blog/tag/podcast/index.html",
       "blog/tag/update/index.html",
       "blog/tag/tutorial/index.html",
@@ -710,6 +713,64 @@ describe("Static build output", () => {
       const post = readPage("blog/a-new-look/index.html");
       expect(post).toMatch(/<video[^>]+src="\/video\/app-store-header\.mp4"[^>]+muted[^>]+playsinline/);
       expect(existsSync(join(dist, "video/app-store-header.mp4"))).toBe(true);
+    });
+  });
+
+  describe("Newest Bible translations guide", () => {
+    const slug = "newest-bible-translations";
+    const title = "The newest Bible translations (2026)";
+
+    it("publishes the guide with its title, description and hero", () => {
+      const post = readPage(`blog/${slug}/index.html`);
+      expect(post).toContain(`<title>${title} | Hey Bible Blog</title>`);
+      expect(post).toMatch(/<meta name="description" content="What is the newest Bible translation\?[^"]+">/);
+      expect(post).toContain(`<link rel="canonical" href="https://heybible.org/blog/${slug}/">`);
+      expect(post).toContain(`property="og:image" content="https://heybible.org/img/blog/${slug}-hero.png"`);
+      expect(existsSync(join(dist, `img/blog/${slug}-hero.png`))).toBe(true);
+    });
+
+    it("is listed on the blog, under the Guide tag and in the RSS feed", () => {
+      expect(readPage("blog/index.html")).toContain(title);
+      expect(readPage("blog/tag/guide/index.html")).toContain(title);
+      const items = new XMLParser({ isArray: (name) => name === "item" || name === "category" })
+        .parse(readPage("rss.xml")).rss.channel.item as Array<Record<string, unknown>>;
+      const item = items.find((entry) => entry.link === `https://heybible.org/blog/${slug}/`);
+      expect(item?.title).toBe(title);
+      expect(item?.description).toMatch(/^What is the newest Bible translation\?/);
+      expect(item?.category).toEqual(["Guide"]);
+    });
+
+    it("answers the question first, and ends with the questions people search for", () => {
+      const post = readPage(`blog/${slug}/index.html`);
+      const prose = post.slice(post.indexOf('class="blog-prose"'));
+      const firstParagraph = prose.match(/<p>([\s\S]*?)<\/p>/)![1];
+      expect(firstParagraph).toContain("ESV");
+      expect(firstParagraph).toContain("Catholic American Bible");
+      const faq = prose.slice(prose.indexOf("Frequently asked questions"));
+      for (const question of [
+        "What is the newest Bible translation?",
+        "Is there a new Bible coming out?",
+        "What changed in the ESV in 2025?",
+        "What is the HBFV Bible translation?",
+      ]) {
+        expect(faq).toMatch(new RegExp(`<h3[^>]*>${question.replace(/[?]/g, "\\?")}</h3>`));
+      }
+    });
+
+    it("says which translations are in Hey Bible and links to the download page", () => {
+      const post = readPage(`blog/${slug}/index.html`);
+      expect(post).toContain("Hey Bible has seven translations: CSB, ESV, KJV, NASB, NKJV, NLT and WEB.");
+      expect(post).toContain('href="/download"');
+      expect(post).toContain('href="/blog/new-translations/"');
+    });
+
+    it("keeps the announcement at its address, retitled as Hey Bible's own news and pointing to the guide", () => {
+      const announcement = readPage("blog/new-translations/index.html");
+      expect(announcement).toContain(
+        "<title>Hey Bible adds five Bible translations: CSB, NASB, NKJV, NLT and WEB | Hey Bible Blog</title>",
+      );
+      expect(announcement).toMatch(/<meta name="description" content="In June 2026 the Hey Bible app added five translations[^"]+">/);
+      expect(announcement).toContain(`href="/blog/${slug}/"`);
     });
   });
 
